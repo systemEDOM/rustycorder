@@ -59,4 +59,27 @@ pub enum StoreError {
     /// JSON payload failure.
     #[error("json error: {0}")]
     Json(#[from] serde_json::Error),
+
+    /// A bundle (`.rcproj`) was rejected during validation/import or could not be exported.
+    ///
+    /// `code` is a stable short identifier (for example `zip_slip`, `bad_manifest`,
+    /// `hash_mismatch`, `too_large`, `unsupported_version`) so callers can map errors
+    /// without parsing `detail`.
+    #[error("bundle rejected ({code}): {detail}")]
+    Bundle {
+        /// Stable short machine-readable code.
+        code: &'static str,
+        /// Human-readable explanation (not part of the stable contract).
+        detail: String,
+    },
+}
+
+impl StoreError {
+    /// Builds a [`StoreError::Bundle`] with a stable short `code`.
+    pub fn bundle(code: &'static str, detail: impl Into<String>) -> Self {
+        Self::Bundle {
+            code,
+            detail: detail.into(),
+        }
+    }
 }

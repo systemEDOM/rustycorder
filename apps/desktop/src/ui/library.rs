@@ -292,6 +292,36 @@ fn asset_row(t: &Palette, asset: &Asset) -> El {
     };
     let reveal_id = asset.id.clone();
     let delete_id = asset.id.clone();
+    let mut actions = row().gap(8.0);
+    // Only recordings can be opened in the editor; screenshots have no Edit action.
+    if asset.kind == AssetKind::Recording {
+        let edit_id = asset.id.clone();
+        actions = actions.child(btn_small(
+            format!("lib-edit-{}", asset.id),
+            "Edit",
+            BtnKind::Focus,
+            true,
+            t,
+            move |s: &mut AppState, tx: &mut Tx| s.open_editor_for(edit_id.clone(), tx),
+        ));
+    }
+    let actions = actions
+        .child(btn_small(
+            format!("lib-reveal-{}", asset.id),
+            "Reveal",
+            BtnKind::Neutral,
+            true,
+            t,
+            move |s: &mut AppState, tx: &mut Tx| s.reveal_asset(reveal_id.clone(), tx),
+        ))
+        .child(btn_small(
+            format!("lib-delete-{}", asset.id),
+            "Delete",
+            BtnKind::GhostDanger,
+            true,
+            t,
+            move |s: &mut AppState, tx: &mut Tx| s.delete_asset(delete_id.clone(), tx),
+        ));
     row()
         .key(format!("asset-{}", asset.id))
         .w_full()
@@ -330,24 +360,5 @@ fn asset_row(t: &Palette, asset: &Asset) -> El {
                         .truncate(),
                 ),
         )
-        .child(
-            row()
-                .gap(8.0)
-                .child(btn_small(
-                    format!("lib-reveal-{}", asset.id),
-                    "Reveal",
-                    BtnKind::Neutral,
-                    true,
-                    t,
-                    move |s: &mut AppState, tx: &mut Tx| s.reveal_asset(reveal_id.clone(), tx),
-                ))
-                .child(btn_small(
-                    format!("lib-delete-{}", asset.id),
-                    "Delete",
-                    BtnKind::GhostDanger,
-                    true,
-                    t,
-                    move |s: &mut AppState, tx: &mut Tx| s.delete_asset(delete_id.clone(), tx),
-                )),
-        )
+        .child(actions)
 }

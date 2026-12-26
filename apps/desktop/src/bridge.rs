@@ -1,24 +1,37 @@
 //! Worker job runner and the UI bridge to `AppService` (events in, jobs out).
 //!
 //! Every blocking call (SQLite, Win32 enumeration, screenshot capture, timestamps) runs on a
-//! named worker thread. Results come back over one `mpsc` channel and are applied on the UI
-//! thread inside [`poll`]. Workers clone Rune's waker and wake the loop after sending, so `poll`
-//! runs even when no input arrives. Handlers never call any of these blocking service methods.
+//! named worker thread spawned by [`crate::jobs`]. Results come back over one `mpsc` channel
+//! and are applied on the UI thread inside [`poll`]. Workers clone Rune's waker and wake the
+//! loop after sending, so `poll` runs even when no input arrives. Handlers never call any of
+//! these blocking service methods.
 
-use std::path::Path;
-use std::process::Command;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 use std::time::Duration;
 
-use rune::{LiveRegion, TextEdit, Tx, Waker};
+use rune::{ClipboardContent, ClipboardImage, CopyError, LiveRegion, TextEdit, Tx, Waker};
 use rustycorder_app::{
-    AppEvent, Asset, AssetFilter, AudioDevice, MonitorRef, Project, ProjectFilter, RecordDefaults,
-    RecordingState, ToastLevel, capture_monitor, local_now,
+    AppEvent, Asset, AudioDevice, BundleSummary, EditorDocument, ExportedAsset, ImportPlan,
+    ImportReport, MonitorRef, Project, RecordDefaults, RecordingState, ScreenImage, ToastLevel,
 };
 
-use crate::state::{AppState, LIBRARY_LIMIT};
+use crate::bundles::{self, ExportKind};
+use crate::editor::EditSave;
+use crate::jobs::spawn_boot;
+use crate::region::RegionIntent;
+use crate::state::AppState;
+
+// Spawners live in `jobs.rs`; re-exported so callers keep using one `bridge::spawn_*` surface.
+pub use crate::jobs::{
+    refresh_assets, spawn_create_project, spawn_defaults_save, spawn_delete_asset,
+    spawn_delete_project, spawn_editor_export, spawn_editor_preview, spawn_editor_save,
+    spawn_export_library_bundle, spawn_export_project_bundle, spawn_import_bundle,
+    spawn_open_editor, spawn_probe_bundle, spawn_region_frame, spawn_region_screenshot,
+    spawn_reveal, spawn_screenshot,
+};
 
 /// Rune's waker shape is `Arc<dyn Fn() + Send + Sync>`; alias for clarity in job closures.
 type Wake = Arc<dyn Fn() + Send + Sync>;
@@ -88,18 +101,54 @@ pub enum JobDone {
     ProjectCreated(Result<Vec<Project>, String>),
     ProjectDeleted(Result<Vec<Project>, String>),
     Revealed(Result<(), String>),
-    Screenshot(Result<(), String>),
-}
-
-fn library_filter() -> AssetFilter {
-    AssetFilter {
-        project: ProjectFilter::Any,
-        kind: None,
-        search: None,
-        include_deleted: false,
-        limit: LIBRARY_LIMIT,
-        offset: 0,
-    }
+    /// Screenshot saved (`Ok`): `Some(image)` is the clipboard payload prepared on the worker
+    /// thread, `None` means the file was saved but no clipboard image could be prepared.
+    Screenshot(Result<Option<ClipboardImage>, String>),
+    /// Frozen monitor frame captured for the region picker.
+    RegionPicker {
+        image: ScreenImage,
+        monitor: MonitorRef,
+        intent: RegionIntent,
+    },
+    /// Freezing the monitor for the region picker failed.
+    RegionFailed(String),
+    /// `open_editor` finished: the editor opens on success.
+    EditorOpened {
+        asset_id: String,
+        result: Result<Box<EditorDocument>, String>,
+    },
+    /// Frame-at-playhead preview for the editor.
+    EditorPreview {
+        asset_id: String,
+        at_ms: u64,
+        result: Result<ScreenImage, String>,
+    },
+    /// Background edit save (`ed-back`).
+    EditorSaved {
+        asset_id: String,
+        result: EditSave,
+    },
+    /// Export finished (the save step's outcome travels in `saved`).
+    EditorExported {
+        asset_id: String,
+        result: Result<Box<ExportedAsset>, String>,
+        saved: EditSave,
+    },
+    /// `.rcproj` export (project or library backup) finished.
+    BundleExported {
+        kind: ExportKind,
+        result: Result<BundleSummary, String>,
+    },
+    /// Import probe finished: `Ok(plan)` opens the preview panel.
+    BundleProbed {
+        path: PathBuf,
+        result: Result<ImportPlan, String>,
+    },
+    /// Bundle import finished; `projects` carries the refreshed list on success.
+    BundleImported {
+        result: Result<ImportReport, String>,
+        projects: Option<Result<Vec<Project>, String>>,
+    },
 }
 
 /// Captures Rune's waker in live mode, installs it on the service event queue and starts the
@@ -144,6 +193,9 @@ pub fn poll(s: &mut AppState, now: f64, tx: &mut Tx) -> bool {
         changed = true;
     }
 
+    // 2b. Debounced preview scheduler: spawns the next frame job once it is due.
+    s.editor_tick(tx);
+
     // 3. Toast expiry; poll is woken every 500 ms only while something is showing.
     if !s.toasts.is_empty() {
         let before = s.toasts.len();
@@ -175,9 +227,9 @@ fn apply_event(s: &mut AppState, event: AppEvent, tx: &mut Tx) {
             s.progress = None;
         }
         AppEvent::ScreenshotSaved { path, .. } => {
+            // The worker job that saved the screenshot reports the clipboard outcome, which
+            // emits the single combined "saved · copied" toast.
             s.last_saved = Some(file_name(&path));
-            s.push_toast(ToastLevel::Success, "Screenshot saved");
-            tx.announce("Screenshot saved", LiveRegion::Polite);
         }
         AppEvent::LibraryChanged => {
             refresh_assets(s);
@@ -329,205 +381,50 @@ fn apply_job(s: &mut AppState, job: JobDone, tx: &mut Tx) {
         // Explorer was asked to open; nothing else to apply on the UI thread.
         JobDone::Revealed(Ok(())) => {}
         JobDone::Screenshot(Err(err)) => {
-            s.push_toast(ToastLevel::Error, format!("Screenshot failed: {err}"));
-            tx.announce(format!("Screenshot failed: {err}"), LiveRegion::Assertive);
+            let message = format!("Screenshot failed: {err}");
+            s.push_toast(ToastLevel::Error, message.clone());
+            tx.announce(message, LiveRegion::Assertive);
         }
-        // `ScreenshotSaved` + `LibraryChanged` events carry the success result.
-        JobDone::Screenshot(Ok(())) => {}
+        JobDone::Screenshot(Ok(Some(image))) => {
+            // The PNG bytes are already encoded; Rune's clipboard worker writes them and reports
+            // back on a later frame, where the combined saved + copied toast is shown.
+            tx.copy_rich_then(
+                ClipboardContent::default().with_image(image),
+                |s: &mut AppState, result: Result<(), CopyError>, tx: &mut Tx| {
+                    s.screenshot_saved_toast(result.is_ok(), tx);
+                },
+            );
+        }
+        // Saved, but the clipboard image could not be prepared: warn and keep the file.
+        JobDone::Screenshot(Ok(None)) => s.screenshot_saved_toast(false, tx),
+        JobDone::RegionPicker {
+            image,
+            monitor,
+            intent,
+        } => s.open_region_picker(image, monitor, intent),
+        JobDone::RegionFailed(reason) => s.region_picker_failed(&reason, tx),
+        JobDone::EditorOpened { asset_id, result } => s.finish_open_editor(&asset_id, result, tx),
+        JobDone::EditorPreview {
+            asset_id,
+            at_ms,
+            result,
+        } => s.finish_editor_preview(&asset_id, at_ms, result),
+        JobDone::EditorSaved { asset_id, result } => s.finish_editor_saved(&asset_id, result, tx),
+        JobDone::EditorExported {
+            asset_id,
+            result,
+            saved,
+        } => s.finish_editor_export(asset_id, result, saved, tx),
+        JobDone::BundleExported { kind, result } => {
+            bundles::apply_bundle_exported(s, kind, result, tx);
+        }
+        JobDone::BundleProbed { path, result } => {
+            bundles::apply_bundle_probed(s, path, result, tx);
+        }
+        JobDone::BundleImported { result, projects } => {
+            bundles::apply_bundle_imported(s, result, projects, tx);
+        }
     }
-}
-
-// ----- Spawners (worker-thread only calls into AppService) ----------------------------------
-
-fn spawn_boot(s: &mut AppState) -> bool {
-    let Some(svc) = s.service.clone() else {
-        return false;
-    };
-    let Some(jobs) = s.jobs.as_ref() else {
-        return false;
-    };
-    jobs.spawn("rustycorder-boot", move || {
-        let library_root = svc.library_root().to_string_lossy().into_owned();
-        let data_root = svc.paths().root.to_string_lossy().into_owned();
-        let defaults = svc.record_defaults().map_err(|e| e.to_string());
-        let assets = svc
-            .list_assets(&library_filter())
-            .map_err(|e| e.to_string());
-        let projects = svc.list_projects(false).map_err(|e| e.to_string());
-        let monitors = svc.monitors().map_err(|e| e.to_string());
-        let microphones = svc.microphones().map_err(|e| e.to_string());
-        JobDone::Boot(Box::new(BootData {
-            library_root,
-            data_root,
-            monitors,
-            microphones,
-            defaults,
-            assets,
-            projects,
-        }))
-    })
-}
-
-/// Reloads library rows on a worker thread. While a load is in flight (including the boot job)
-/// further requests coalesce into one follow-up run.
-pub fn refresh_assets(s: &mut AppState) -> bool {
-    if s.service.is_none() {
-        return false;
-    }
-    if s.library_busy {
-        s.library_dirty = true;
-        return true;
-    }
-    let Some(svc) = s.service.clone() else {
-        return false;
-    };
-    let Some(jobs) = s.jobs.as_ref() else {
-        return false;
-    };
-    let spawned = jobs.spawn("rustycorder-assets", move || {
-        JobDone::Assets(
-            svc.list_assets(&library_filter())
-                .map_err(|e| e.to_string()),
-        )
-    });
-    if spawned {
-        s.library_busy = true;
-    } else {
-        s.push_toast(
-            ToastLevel::Error,
-            "Couldn't start the library worker".to_string(),
-        );
-    }
-    spawned
-}
-
-/// Saves the record defaults on a worker thread; at most one save is in flight and follow-up
-/// changes coalesce, so writes reach SQLite in order.
-pub fn spawn_defaults_save(s: &mut AppState) -> bool {
-    if s.service.is_none() {
-        return true;
-    }
-    if s.defaults_busy {
-        s.defaults_dirty = true;
-        return true;
-    }
-    let Some(svc) = s.service.clone() else {
-        return true;
-    };
-    let Some(jobs) = s.jobs.as_ref() else {
-        return false;
-    };
-    let defaults = s.defaults.clone();
-    let spawned = jobs.spawn("rustycorder-settings", move || {
-        JobDone::DefaultsSaved(
-            svc.save_record_defaults(&defaults)
-                .map_err(|e| e.to_string()),
-        )
-    });
-    if spawned {
-        s.defaults_busy = true;
-    }
-    spawned
-}
-
-/// Captures the selected monitor and saves it as a screenshot asset (worker thread only).
-pub fn spawn_screenshot(s: &mut AppState) -> bool {
-    let Some(svc) = s.service.clone() else {
-        return false;
-    };
-    let Some(monitor) = s.selected_monitor().cloned() else {
-        return false;
-    };
-    let Some(jobs) = s.jobs.as_ref() else {
-        return false;
-    };
-    jobs.spawn("rustycorder-screenshot", move || {
-        let result = (|| -> Result<(), String> {
-            let image = capture_monitor(&monitor).map_err(|e| e.to_string())?;
-            let stamp = local_now();
-            svc.save_screenshot(&image, &stamp)
-                .map(|_| ())
-                .map_err(|e| e.to_string())
-        })();
-        JobDone::Screenshot(result)
-    })
-}
-
-/// Soft-deletes an asset on a worker thread (`LibraryChanged` triggers the reload).
-pub fn spawn_delete_asset(s: &mut AppState, id: String) -> bool {
-    let Some(svc) = s.service.clone() else {
-        return false;
-    };
-    let Some(jobs) = s.jobs.as_ref() else {
-        return false;
-    };
-    jobs.spawn("rustycorder-delete", move || {
-        JobDone::Deleted(svc.delete_asset(&id).map_err(|e| e.to_string()))
-    })
-}
-
-/// Opens Explorer with the asset selected.
-///
-/// Alpha note: spawning `explorer.exe /select,<abs path>` is a pragmatic stand-in until Rune
-/// exposes a shell "reveal" call; it runs on a worker thread and the path is resolved and
-/// confined to the library root by `AppService::asset_abs_path` first.
-pub fn spawn_reveal(s: &mut AppState, id: String) -> bool {
-    let Some(svc) = s.service.clone() else {
-        return false;
-    };
-    let Some(jobs) = s.jobs.as_ref() else {
-        return false;
-    };
-    jobs.spawn("rustycorder-reveal", move || {
-        let result = (|| -> Result<(), String> {
-            let asset = svc
-                .get_asset(&id)
-                .map_err(|e| e.to_string())?
-                .ok_or_else(|| "that capture no longer exists".to_string())?;
-            let abs = svc.asset_abs_path(&asset).map_err(|e| e.to_string())?;
-            Command::new("explorer.exe")
-                .arg(format!("/select,{}", abs.display()))
-                .spawn()
-                .map_err(|e| e.to_string())?;
-            Ok(())
-        })();
-        JobDone::Revealed(result.map_err(|e| format!("Couldn't show the file in Explorer: {e}")))
-    })
-}
-
-/// Creates a project and returns the refreshed project list.
-pub fn spawn_create_project(s: &mut AppState, name: String, description: String) -> bool {
-    let Some(svc) = s.service.clone() else {
-        return false;
-    };
-    let Some(jobs) = s.jobs.as_ref() else {
-        return false;
-    };
-    jobs.spawn("rustycorder-project", move || {
-        let result = (|| -> Result<Vec<Project>, String> {
-            svc.create_project(&name, &description)
-                .map_err(|e| e.to_string())?;
-            svc.list_projects(false).map_err(|e| e.to_string())
-        })();
-        JobDone::ProjectCreated(result)
-    })
-}
-
-/// Soft-deletes a project and returns the refreshed project list.
-pub fn spawn_delete_project(s: &mut AppState, id: String) -> bool {
-    let Some(svc) = s.service.clone() else {
-        return false;
-    };
-    let Some(jobs) = s.jobs.as_ref() else {
-        return false;
-    };
-    jobs.spawn("rustycorder-project", move || {
-        let result = (|| -> Result<Vec<Project>, String> {
-            svc.soft_delete_project(&id).map_err(|e| e.to_string())?;
-            svc.list_projects(false).map_err(|e| e.to_string())
-        })();
-        JobDone::ProjectDeleted(result)
-    })
 }
 
 fn file_name(path: &Path) -> String {

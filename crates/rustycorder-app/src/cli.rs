@@ -6,7 +6,10 @@
 //! the `--lavfi` synthetic source) for `--seconds` and saves the MP4; its options are
 //! `--monitor N --region x,y,w,h --fps N --quality high|balanced|small --encoder
 //! auto|nvenc|amf|qsv|mf|x264 --mic default|none|ID --system --no-cursor --seconds S --name NAME
-//! --out FILE --stats FILE --lavfi --lavfi-audio`. `shot` takes a screenshot with `--monitor N`
+//! --out FILE --stats FILE --lavfi --lavfi-audio`. `export` applies an edit list (`--asset ID
+//! --keep "0-1000,2000-3000" --crop "x,y,w,h" --camera "x,y,w,h" --vol-mic F --vol-system F
+//! --name NAME --out FILE`) to a recording, saves the edit and exports a new library asset.
+//! `shot` takes a screenshot with `--monitor N`
 //! or `--all` or `--rect x,y,w,h` and optional `--out FILE.png`. `library` lists assets with
 //! `--search Q --kind recording|screenshot --limit N --offset N --include-deleted`. All commands
 //! accept `--data-dir DIR` (isolated profile; tests/CI must pass a temp dir).
@@ -20,7 +23,10 @@ use rustycorder_capture::{
     MonitorRef, capture_monitor, capture_rect, capture_virtual_desktop, list_microphones,
     list_monitors, local_now,
 };
-use rustycorder_core::{AssetKind, CapturePlan, EncoderPreference, Quality, RecordingState, Rect};
+use rustycorder_core::{
+    AssetKind, CapturePlan, EncoderPreference, NormRect, Overlay, OverlayKind, Quality,
+    RecordingState, Rect, TimeRange,
+};
 use rustycorder_media::{Encoder, FfmpegSearch, FfmpegTools, probe_all};
 use rustycorder_store::{AssetFilter, ProjectFilter};
 use serde_json::{Value, json};
@@ -37,6 +43,7 @@ Usage: rustycorder --headless <command> [options]
 Commands:
   probe      Print JSON diagnostics (data dirs, FFmpeg, encoders, monitors, microphones)
   record     Record a monitor/region (or --lavfi synthetic source) for --seconds and save it
+  export     Apply an edit list to a recording and export a new MP4 asset
   shot       Take a screenshot (monitor/whole desktop/rect) into the library (+ optional --out)
   library    List library assets as JSON
 
@@ -57,6 +64,16 @@ record options:
   --out FILE             Also copy the final MP4 to FILE
   --stats FILE           Write the JSON summary to FILE
   --lavfi [--lavfi-audio]  Use a synthetic paced 640x360 test source (CI/tests)
+
+export options:
+  --asset ID             Recording asset id to edit (required)
+  --keep RANGES          Comma-separated in-out milliseconds, e.g. \"0-1000,2000-3000\"
+  --crop x,y,w,h         Normalized crop rect (fractions of frame width/height)
+  --camera x,y,w,h       Normalized camera overlay rect (asset needs a camera track)
+  --vol-mic F            Microphone volume 0.0..=2.0
+  --vol-system F         System audio volume 0.0..=2.0
+  --name NAME            Display name for the exported asset (default: \"<name> (edited)\")
+  --out FILE             Also copy the exported MP4 to FILE
 
 shot options:
   --monitor N | --all | --rect x,y,w,h   Source (default: monitor 0)
@@ -117,6 +134,7 @@ fn dispatch(args: &[String]) -> Result<(), CliError> {
         }
         "probe" => cmd_probe(rest),
         "record" => cmd_record(rest),
+        "export" => cmd_export(rest),
         "shot" => cmd_shot(rest),
         "library" => cmd_library(rest),
         other => Err(CliError::Usage(format!("unknown command '{other}'"))),
@@ -493,6 +511,151 @@ fn collect_finalized(events: &[AppEvent], finalized: &mut Option<(String, PathBu
             *finalized = Some((asset_id.clone(), path.clone()));
         }
     }
+}
+
+fn cmd_export(rest: &[String]) -> Result<(), CliError> {
+    let opts = Opts::parse(rest)?;
+    let asset_id = opts
+        .value("asset")
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+        .ok_or_else(|| CliError::Usage("export requires --asset <ID>".into()))?
+        .to_owned();
+    let service = AppService::open(opts.paths())?;
+    let result = run_export(&opts, &service, &asset_id);
+    service.shutdown();
+    result
+}
+
+/// Parses `--keep "in-out,in-out"` (milliseconds, `0 <= in < out` per range).
+/// Sorting, merging and bounds against the source duration are left to
+/// `Edl::normalize` in `save_edit`/`export_edit`.
+fn parse_keep(raw: &str) -> Result<Vec<TimeRange>, CliError> {
+    let mut ranges = Vec::new();
+    for piece in raw.split(',') {
+        let piece = piece.trim();
+        let Some((start, end)) = piece.split_once('-') else {
+            return Err(CliError::Usage(format!(
+                "invalid keep range '{piece}' (expected in-out milliseconds, e.g. 0-1000)"
+            )));
+        };
+        let parse_ms = |text: &str, what: &str| -> Result<i64, CliError> {
+            text.trim()
+                .parse::<i64>()
+                .map_err(|_| CliError::Usage(format!("invalid {what} in keep range '{piece}'")))
+        };
+        let in_ms = parse_ms(start, "start")?;
+        let out_ms = parse_ms(end, "end")?;
+        if in_ms < 0 || out_ms <= in_ms {
+            return Err(CliError::Usage(format!(
+                "invalid keep range '{piece}' (need 0 <= in < out)"
+            )));
+        }
+        ranges.push(TimeRange { in_ms, out_ms });
+    }
+    if ranges.is_empty() {
+        return Err(CliError::Usage(
+            "--keep needs at least one in-out range".into(),
+        ));
+    }
+    Ok(ranges)
+}
+
+/// Parses a normalized rectangle (`x,y,w,h`); range/clamping rules live in
+/// `Edl::normalize`, which reports invalid sizes as a run error.
+fn parse_norm_rect(raw: &str, option: &str) -> Result<NormRect, CliError> {
+    let parts: Vec<&str> = raw.split(',').collect();
+    if parts.len() != 4 {
+        return Err(CliError::Usage(format!(
+            "{option} expects x,y,w,h (four comma-separated numbers)"
+        )));
+    }
+    let parse = |index: usize, label: &str| -> Result<f64, CliError> {
+        parts[index]
+            .trim()
+            .parse::<f64>()
+            .map_err(|_| CliError::Usage(format!("invalid {label} in '{raw}' for {option}")))
+    };
+    Ok(NormRect {
+        x: parse(0, "x")?,
+        y: parse(1, "y")?,
+        w: parse(2, "width")?,
+        h: parse(3, "height")?,
+    })
+}
+
+fn run_export(opts: &Opts, service: &AppService, asset_id: &str) -> Result<(), CliError> {
+    let doc = service.open_editor(asset_id)?;
+    let mut edl = doc.edl.clone();
+
+    if let Some(raw) = opts.value("keep") {
+        edl.keep = parse_keep(raw)?;
+    }
+    if let Some(raw) = opts.value("crop") {
+        edl.crop = Some(parse_norm_rect(raw, "--crop")?);
+    }
+    if let Some(raw) = opts.value("camera") {
+        let rect = parse_norm_rect(raw, "--camera")?;
+        let Some(camera) = doc.edl.source.camera.as_ref() else {
+            return Err(CliError::Run(format!(
+                "--camera requires a camera track on asset {asset_id}"
+            )));
+        };
+        let overlay = Overlay {
+            kind: OverlayKind::Camera,
+            file: camera.file.clone(),
+            rect,
+            visible: true,
+        };
+        match edl
+            .overlays
+            .iter_mut()
+            .find(|item| item.kind == OverlayKind::Camera)
+        {
+            Some(existing) => *existing = overlay,
+            None => edl.overlays.push(overlay),
+        }
+    }
+    if let Some(value) = parse_number::<f64>(opts, "vol-mic")? {
+        edl.volume.mic = value;
+    }
+    if let Some(value) = parse_number::<f64>(opts, "vol-system")? {
+        edl.volume.system = value;
+    }
+
+    // Persist the (normalized) edit first so the editor reopens with it; the
+    // export then renders the same EDL into a new library asset.
+    service.save_edit(asset_id, doc.revision, &edl)?;
+    let exported = service.export_edit(asset_id, &edl, opts.value("name"))?;
+
+    let mut out_copy: Option<String> = None;
+    if let Some(out) = opts.value("out") {
+        let out_path = PathBuf::from(out);
+        if let Some(parent) = out_path.parent().filter(|p| !p.as_os_str().is_empty()) {
+            fs::create_dir_all(parent)?;
+        }
+        fs::copy(&exported.path, &out_path)?;
+        out_copy = Some(out_path.to_string_lossy().into_owned());
+    }
+
+    let asset = &exported.asset;
+    let summary = json!({
+        "export_id": exported.export_id,
+        "asset_id": asset.id,
+        "source_asset_id": asset_id,
+        "path": exported.path,
+        "out": out_copy,
+        "name": asset.name,
+        "duration_ms": asset.duration_ms,
+        "width": asset.width,
+        "height": asset.height,
+        "fps": asset.fps,
+        "vcodec": asset.vcodec,
+        "acodec": asset.acodec,
+        "bytes": asset.bytes,
+    });
+    println!("{summary}");
+    Ok(())
 }
 
 fn cmd_shot(rest: &[String]) -> Result<(), CliError> {

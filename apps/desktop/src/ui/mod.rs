@@ -3,16 +3,24 @@
 //! Every screen renders from `&AppState` and the [`Palette`]; widgets here are reused across
 //! screens and never read raw hex colours or do I/O.
 
+pub mod editor;
+pub mod editor_inspector;
 pub mod home;
+pub mod import_panel;
 pub mod library;
 pub mod projects;
+pub mod quick_options;
+pub mod recording_panel;
+pub mod region;
 pub mod settings;
 pub mod sidebar;
 
 use std::rc::Rc;
 
 use rune::tok::motion;
-use rune::{Align, Color, Cursor, El, ScrollSpec, TextEdit, Tx, col, el, row, text, text_input};
+use rune::{
+    Align, Color, Cursor, Cx, El, ScrollSpec, TextEdit, Tx, col, el, row, text, text_input,
+};
 use rustycorder_app::ToastLevel;
 
 use crate::state::{AppState, Screen};
@@ -23,25 +31,39 @@ use crate::theme::{
 };
 use sidebar::{boot_error_view, sidebar};
 
-/// Root of every screen: sidebar, the active screen, then the toast overlay.
-pub fn root(s: &AppState, t: &Palette) -> El {
-    let main = if let Some(message) = &s.boot_error {
-        boot_error_view(message, t)
+/// Root of every screen: sidebar, the active screen, then the toast overlay. The region picker
+/// and the editor take over the whole window (no sidebar); the import preview overlays the
+/// Projects screen under the toasts. While the region picker is open nothing else is reachable.
+pub fn root(s: &AppState, cx: &mut Cx<AppState>, t: &Palette) -> El {
+    let mut app = if let Some(picker) = &s.picker {
+        region::view(s, cx, picker, t)
+    } else if let Some(ed) = &s.editor {
+        editor::view(ed, cx, t)
     } else {
-        match s.screen {
-            Screen::Home => home::view(s, t),
-            Screen::Library => library::view(s, t),
-            Screen::Projects => projects::view(s, t),
-            Screen::Settings => settings::view(s, t),
+        let main = if let Some(message) = &s.boot_error {
+            boot_error_view(message, t)
+        } else {
+            match s.screen {
+                Screen::Home => home::view(s, t),
+                Screen::Library => library::view(s, t),
+                Screen::Projects => projects::view(s, t),
+                Screen::Settings => settings::view(s, t),
+                // The editor always exists while `Screen::Editor` is active; fall back to Home.
+                Screen::Editor => home::view(s, t),
+            }
+        };
+        let shell = row()
+            .key("app-root")
+            .w_full()
+            .h_full()
+            .fill(t.bg)
+            .child(sidebar(s, t))
+            .child(main);
+        match import_panel::overlay(s, cx, t) {
+            Some(panel) => shell.child(panel),
+            None => shell,
         }
     };
-    let mut app = row()
-        .key("app-root")
-        .w_full()
-        .h_full()
-        .fill(t.bg)
-        .child(sidebar(s, t))
-        .child(main);
     if let Some(layer) = toasts_layer(s, t) {
         app = app.child(layer);
     }
@@ -68,14 +90,6 @@ pub fn page(key: &'static str, t: &Palette, content: El) -> El {
                 .gap(24.0)
                 .child(content),
         )
-}
-
-/// Page heading block: display title plus one line of muted context.
-pub fn page_header(title: &str, subcopy: &str, t: &Palette) -> El {
-    col()
-        .gap(6.0)
-        .child(text(title).font(ts::DISPLAY).color(t.text))
-        .child(text(subcopy).font(ts::BODY).color(t.text_muted))
 }
 
 // ----- Toasts -------------------------------------------------------------------------------
@@ -131,6 +145,8 @@ fn toasts_layer(s: &AppState, t: &Palette) -> Option<El> {
 pub enum BtnKind {
     /// Focus fill: confirms/proceeds (Resume, Open Capture, Create project).
     Focus,
+    /// Signal fill: confirms starting a recording (region picker "Start recording").
+    Signal,
     /// Raised graphite surface with a hairline border (Pause, Refresh, Reveal).
     Neutral,
     /// Text-only destructive action (Cancel recording, Delete).
@@ -159,6 +175,12 @@ fn btn_style(kind: BtnKind, enabled: bool, t: &Palette) -> BtnStyle {
             border: None,
             fg: t.ink_dark,
             hover: Some(t.ink.alpha(0.18)),
+        },
+        BtnKind::Signal => BtnStyle {
+            fill: t.signal,
+            border: None,
+            fg: t.ink,
+            hover: Some(t.ink.alpha(0.14)),
         },
         BtnKind::Neutral => BtnStyle {
             fill: t.surface_high,
@@ -244,14 +266,10 @@ pub fn btn_small(
     button(key, label, kind, enabled, true, t, on_press)
 }
 
-/// Segmented control: `options` are `(key, label, selected)` in display order.
-pub fn segmented(
-    options: &[(&str, &str, bool)],
-    t: &Palette,
-    on_pick: impl Fn(&mut AppState, &mut Tx, usize) + 'static,
-) -> El {
-    type PickHandler = Rc<dyn Fn(&mut AppState, &mut Tx, usize)>;
-    let on_pick: PickHandler = Rc::new(on_pick);
+/// Handler shared by the segment bars.
+type PickHandler = Rc<dyn Fn(&mut AppState, &mut Tx, usize)>;
+
+fn segment_bar(options: &[(String, &str, bool)], t: &Palette, on_pick: PickHandler) -> El {
     let mut bar = row()
         .h(CONTROL_H)
         .padding(3.0)
@@ -264,7 +282,7 @@ pub fn segmented(
         let selected = *selected;
         let pick = Rc::clone(&on_pick);
         let mut seg = el()
-            .key(*key)
+            .key(key.clone())
             .role("button")
             .label(*label)
             .a11y_selected(selected)
@@ -304,6 +322,29 @@ pub fn segmented(
     bar
 }
 
+/// Segmented control: `options` are `(key, label, selected)` in display order.
+pub fn segmented(
+    options: &[(&str, &str, bool)],
+    t: &Palette,
+    on_pick: impl Fn(&mut AppState, &mut Tx, usize) + 'static,
+) -> El {
+    let owned: Vec<(String, &str, bool)> = options
+        .iter()
+        .map(|(key, label, selected)| ((*key).to_string(), *label, *selected))
+        .collect();
+    segment_bar(&owned, t, Rc::new(on_pick))
+}
+
+/// [`segmented`] with owned keys, for controls whose keys are built from a prefix
+/// (`ed-vol-mic-50`, `ed-crop-50`, …).
+pub fn segmented_keys(
+    options: &[(String, &str, bool)],
+    t: &Palette,
+    on_pick: impl Fn(&mut AppState, &mut Tx, usize) + 'static,
+) -> El {
+    segment_bar(options, t, Rc::new(on_pick))
+}
+
 /// Shortcut hint chip (JetBrains Mono).
 pub fn kbd(label: &str, t: &Palette) -> El {
     el().px(7.0)
@@ -321,6 +362,26 @@ pub fn badge(label: &str, fg: Color, bg: Color) -> El {
         .radius(4.0)
         .fill(bg)
         .child(text(label).font(ts::MONO_BADGE).color(fg))
+}
+
+/// Accent tile with the screen-frame glyph shared by the region actions and the picker bar:
+/// a rounded soft-filled square holding an accent screen outline with its centre dot.
+pub fn frame_tile(accent: Color, soft: Color, size: f32) -> El {
+    let glyph_w = (size * 0.5).round();
+    let glyph_h = (size * 0.36).round();
+    let dot = (glyph_h * 0.46).round();
+    el().size(size, size)
+        .min_w(size)
+        .radius(10.0)
+        .fill(soft)
+        .center()
+        .child(
+            el().size(glyph_w, glyph_h)
+                .radius(3.0)
+                .border(1.5, accent)
+                .center()
+                .child(el().size(dot, dot).radius(dot / 2.0).fill(accent)),
+        )
 }
 
 /// Select-like picker button with a caption row (title left, hint right) and the value inside.

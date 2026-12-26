@@ -250,3 +250,26 @@ version + SHA-256 in `dist\ffmpeg-info.txt`; ISCC compile 128.953 s.
 - 60 s moving-content 1080p30/60 and 4K30 record stability/CPU; startup-to-tray & idle RAM (no tray yet);
   1,000-asset library bench; 60 s A/V sync measurement; mixed-DPI/2-monitor and real clipboard smokes;
   editor/export benchmarks (M4).
+
+## Alpha 2 — bundles, editor, region UI (2026-12-26)
+
+- **Tests:** 211 green (+4 ignored hardware tests from the first pass): core 10 · store 55 (15 bundle
+  integration + 4 exports-repo unit new) · media 65 (+1 ignored; 13 export golden + 7 native new) ·
+  capture 7 (+3 ignored) · app 38 (`export_edit` 7 incl. preview frame, bundle service round-trip) ·
+  UI 36 headless (region picker, clipboard toast, system audio, editor ops/undo/crop/camera/volume/export,
+  import preview). `just verify`, `cargo clippy -p rustycorder --all-targets -- -D warnings`, `just arch`,
+  `cargo deny check` pass.
+- **Export fixtures (lavfi 320×180, 30 fps, 4.000 s, h264 + AAC):** full copy 4.000 s; trim-end
+  `[0,2000]` → 2.005 s; trim-start `[1000,4000]` → 3.000 s; middle cut `[200,1200]+[2200,3400]` → 2.200 s;
+  crop `{0.25,0.25,0.5,0.5}` → 160×90; camera overlay `{0.7,0.7,0.25,0.25}` → pixel (264,148)
+  RGB(253,0,0), top-left (10,10) not red; volume 1.0 vs 0.25 → mean −24.1 dB vs −36.1 dB (Δ 12.0 dB);
+  video-only export has no audio stream (`-an`).
+- **CLI smokes (debug, lavfi 640×360):** record 2 s → 2,088 ms; `export --keep 0-1200` → 1,288 ms copy
+  (186,877 B); `export --crop 0.25,0.25,0.5,0.5 --vol-mic 0.5` → 320×180, 1,200 ms (76,761 B);
+  `--keep 0-1000` retest 1,000 ms.
+- **UI snapshots:** 13 scenes deterministic (`editor.png` SHA-256 `5617A3B42765…` identical across two
+  runs, 203,759 B; `home.png` `F1211B78F0D3A487…`); 900×600 min-size renders reviewed for editor /
+  import-preview; disabled/enabled states and a11y roles verified in headless tests; live boot smoke with
+  isolated `RUSTYCORDER_DATA_DIR` (window `Rustycorder`, clean close).
+- **Not measured yet:** live preview latency (≤ 300 ms target), live GUI export dialog flow, 60 s A/V sync,
+  1,000-asset library, moving-content/4K recording, installers rebuilt from alpha 2 (rebuild pending).

@@ -15,6 +15,7 @@
 pub mod args;
 pub mod encoder;
 pub mod error;
+pub mod export;
 pub mod ops;
 pub mod probe;
 pub mod process;
@@ -33,6 +34,7 @@ pub use encoder::{
     probe_args as encoder_probe_args, quality_args, resolve_encoder,
 };
 pub use error::MediaError;
+pub use export::{ExportSpec, export_args, preview_frame_args, run_export};
 pub use ops::finalize_recording;
 pub use probe::{ProbeInfo, ProbeStream, parse_probe_json, run_probe};
 pub use process::{GuardedChild, run_capture, spawn_guarded};

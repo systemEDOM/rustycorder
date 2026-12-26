@@ -168,6 +168,7 @@ fn recording_card(s: &AppState, t: &Palette) -> El {
         .map(|(encoder, key)| (*key, encoder_label(*encoder), current_encoder == *encoder))
         .collect();
     let cursor_on = defaults.cursor;
+    let system_audio_on = defaults.system_audio;
     settings_card("settings-recording", "Recording defaults", t)
         .child(setting_row(
             "Frame rate",
@@ -221,6 +222,21 @@ fn recording_card(s: &AppState, t: &Palette) -> El {
             ),
             t,
         ))
+        .child(setting_row(
+            "System audio",
+            "Records what your speakers play (WASAPI loopback of the default output).",
+            switch(
+                "set-system-audio",
+                "Record system audio",
+                system_audio_on,
+                t,
+                |s: &mut AppState, tx: &mut Tx| {
+                    let next = !s.defaults.system_audio;
+                    s.set_system_audio(next, tx);
+                },
+            ),
+            t,
+        ))
         .child(divider(t))
         .child(active_encoder_row(s, t))
 }
@@ -255,7 +271,7 @@ fn about_card(t: &Palette) -> El {
                 ),
         )
         .child(
-            text("Global hotkeys, tray icon, HUD, region picker and updates arrive in later milestones.")
+            text("Global hotkeys, tray icon, HUD and updates arrive in later milestones.")
                 .font(ts::CAPTION)
                 .color(t.text_muted)
                 .wrap(),

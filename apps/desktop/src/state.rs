@@ -8,24 +8,29 @@ use std::sync::Arc;
 use rune::{LiveRegion, TextEdit, Tx, Waker};
 use rustycorder_app::{
     AppService, Asset, AssetKind, AudioDevice, AudioPlan, CapturePlan, MicChoice, MonitorRef,
-    Project, RecordDefaults, RecordingProgress, RecordingSnapshot, RecordingState, ToastLevel,
+    Project, RecordDefaults, RecordingProgress, RecordingSnapshot, RecordingState, Rect,
+    ToastLevel,
 };
-
-use crate::bridge::{self, Jobs};
-use crate::demo;
 
 use crate::actions::mic_plan;
 pub use crate::actions::{
     encoder_label, monitor_display, monitor_short_name, quality_label, short_error,
 };
+use crate::bridge::{self, Jobs};
+use crate::bundles::ImportFlow;
+use crate::demo;
+use crate::editor::EditorSession;
+use crate::region::RegionPicker;
 
-/// Screens reachable from the sidebar.
+/// Screens reachable from the sidebar, plus the full-window Editor.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Screen {
     Home,
     Library,
     Projects,
     Settings,
+    /// Full-window editor for one recording (`AppState::editor` holds the session).
+    Editor,
 }
 
 /// Kind filter of the Library toolbar.
@@ -106,6 +111,21 @@ pub struct AppState {
     /// Settings saves are serialized: one job in flight, `defaults_dirty` coalesces follow-ups.
     pub defaults_busy: bool,
     pub defaults_dirty: bool,
+    /// Open region picker (full-window overlay over Home); `None` when not picking a region.
+    pub picker: Option<RegionPicker>,
+    /// True while the live worker is freezing the selected monitor for the picker.
+    pub region_pending: bool,
+    /// Plan of the last recording started from the UI: feeds the panel's region summary and lets
+    /// tests inspect exactly what was requested (monitor, region, audio).
+    pub started_plan: Option<CapturePlan>,
+    /// Open editor session (working EDL, preview, undo/redo, export state); `None` when closed.
+    pub editor: Option<EditorSession>,
+    /// Asset id of an `open_editor` job in flight (prevents double opens in live mode).
+    pub editor_opening: Option<String>,
+    /// Import preview waiting for Confirm/Cancel (live after `probe_bundle`, or the demo flow).
+    pub import_flow: Option<ImportFlow>,
+    /// True while a bundle export/probe job runs (disables the Projects bundle buttons).
+    pub bundle_busy: bool,
 }
 
 impl AppState {
@@ -242,6 +262,16 @@ impl AppState {
         }
     }
 
+    /// Audio summary of the Record card: the microphone plus system audio when it is on.
+    pub fn audio_short(&self) -> String {
+        let mic = self.mic_short();
+        match (self.defaults.system_audio, mic.as_str()) {
+            (true, "no audio") => "system audio".to_string(),
+            (true, _) => format!("{mic} + system audio"),
+            (false, _) => mic,
+        }
+    }
+
     /// Indices into `library` that pass the kind filter and the name search (newest first).
     pub fn filtered_indices(&self) -> Vec<usize> {
         let needle = self.search.text.trim().to_lowercase();
@@ -263,24 +293,43 @@ impl AppState {
 
     // ----- Recording ------------------------------------------------------------------------
 
+    /// Builds the capture plan for `monitor` (whole screen when `region` is `None`) from the
+    /// current quick options: frame rate, quality, encoder, cursor, microphone and system audio.
+    #[must_use]
+    pub fn capture_plan(&self, monitor: MonitorRef, region: Option<Rect>) -> CapturePlan {
+        let mut plan = CapturePlan::monitor(monitor);
+        plan.fps = self.defaults.fps;
+        plan.cursor = self.defaults.cursor;
+        plan.quality = self.defaults.quality;
+        plan.encoder = self.defaults.encoder;
+        plan.region = region;
+        plan.output_name = None;
+        plan.audio = AudioPlan {
+            mic: mic_plan(&self.defaults.mic),
+            system: self.defaults.system_audio,
+        };
+        plan
+    }
+
     /// Starts a recording of the selected monitor with the current quick options.
     pub fn start_recording(&mut self, tx: &mut Tx) {
+        self.start_recording_in(None, tx);
+    }
+
+    /// Starts a recording of the selected monitor, or of `region` on `monitor` when given (the
+    /// confirmed rectangle comes from the region picker, already even-sized by the caller).
+    pub fn start_recording_in(&mut self, region: Option<(MonitorRef, Rect)>, tx: &mut Tx) {
+        let target = match region {
+            Some((monitor, rect)) => Some((monitor, Some(rect))),
+            None => self.selected_monitor().cloned().map(|m| (m, None)),
+        };
+        let Some((monitor, rect)) = target else {
+            self.error_toast("No monitor available to record", tx);
+            return;
+        };
+        let plan = self.capture_plan(monitor, rect);
+        self.started_plan = Some(plan.clone());
         if let Some(svc) = self.service.clone() {
-            let Some(monitor) = self.selected_monitor().cloned() else {
-                self.error_toast("No monitor available to record", tx);
-                return;
-            };
-            let mut plan = CapturePlan::monitor(monitor);
-            plan.fps = self.defaults.fps;
-            plan.cursor = self.defaults.cursor;
-            plan.quality = self.defaults.quality;
-            plan.encoder = self.defaults.encoder;
-            plan.region = None;
-            plan.output_name = None;
-            plan.audio = AudioPlan {
-                mic: mic_plan(&self.defaults.mic),
-                system: self.defaults.system_audio,
-            };
             match svc.start_recording(plan, None) {
                 Ok(_) => {
                     self.progress = None;
@@ -421,7 +470,29 @@ impl AppState {
         let name = asset.name.clone();
         self.library.insert(0, asset);
         self.last_saved = Some(name);
-        self.push_toast(ToastLevel::Success, "Screenshot saved");
-        tx.announce("Screenshot saved", LiveRegion::Polite);
+        // Demo mode never touches the OS clipboard; the copy is simulated as successful.
+        self.screenshot_saved_toast(true, tx);
+    }
+
+    // ----- Screenshot result ----------------------------------------------------------------
+
+    /// Single combined toast and announcement once a screenshot has been saved (`copied` is the
+    /// clipboard outcome, simulated as successful in demo mode). One toast instead of two keeps
+    /// the stack quiet when several captures land in a row.
+    pub fn screenshot_saved_toast(&mut self, copied: bool, tx: &mut Tx) {
+        if copied {
+            self.push_toast(
+                ToastLevel::Success,
+                "Screenshot saved · copied to clipboard",
+            );
+            tx.announce(
+                "Screenshot saved and copied to clipboard",
+                LiveRegion::Polite,
+            );
+        } else {
+            let message = "Screenshot saved (clipboard copy failed)";
+            self.push_toast(ToastLevel::Warning, message);
+            tx.announce(message, LiveRegion::Polite);
+        }
     }
 }

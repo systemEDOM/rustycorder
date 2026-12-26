@@ -5,33 +5,46 @@ low-resource alternative to OBS Studio + ShareX for everyday capture: one hotkey
 screen recording (full monitor or region), microphone optional, projects optional, no account, no backend,
 no telemetry.
 
-> **Status: alpha (v0.1 in progress).** The headless recording engine (core, SQLite library, FFmpeg
-> supervisor with pause/resume segments, WASAPI microphone/system audio, GDI screenshots, crash recovery)
-> and the first Rune desktop UI are implemented and tested on Windows 11 — see [`PLAN.md`](PLAN.md) for
-> the board + evidence. Region capture (freeze picker), recording HUD, tray, global hotkeys, webcam, bundles
-> and the editor are the next milestones; auto-update (M6) is post-v0.1.
+> **Status: alpha 2 (v0.1 in progress).** The recording engine (FFmpeg 9 sidecar, hardware encoders,
+> pause/resume segments, WASAPI microphone + system-audio loopback, crash recovery, SQLite library),
+> the Rune desktop UI with **region freeze picker, screenshot clipboard copy, projects, editor
+> (trim/cut, crop, camera placement, volume, frame preview, export)**, **`.rcproj` bundle export/import**
+> and the headless CLI are implemented and tested on Windows 11 — see [`PLAN.md`](PLAN.md) for the board
+> + evidence. Tray icon, global hotkeys, recording HUD, per-display OS overlays, webcam recording and
+> auto-update (M6) are the remaining milestones.
 
 ![Rustycorder home](docs/assets/home.png)
 ![Rustycorder library](docs/assets/library.png)
+![Rustycorder editor](docs/assets/editor-trimmed.png)
+![Rustycorder bundle import](docs/assets/import-preview.png)
 
 *(Screenshots are deterministic headless renders of demo scenes with synthetic data.)*
 
 ## Features available now (alpha, this build)
 
-- **Quick record** — picks a monitor (or a physical-pixel region via `--headless record --region`), optional
-  microphone (`default`/device/`none`) and system-audio loopback via WASAPI, hardware encoder ladder
-  (NVENC → AMF → QSV → MF → x264), pause/resume as crash-safe MKV segments, finalize to H.264/AAC MP4
-  (faststart) and insert into the SQLite library; interrupted sessions are recovered at startup.
-- **Quick screenshots** — full monitor / virtual desktop (now); region via CLI rect crop; PNG saved to the
-  library and listed live. Clipboard copy and hotkeys come with the next UI pass.
-- **Library** — virtualized rows, name search, kind filter, reveal in Explorer, delete to trash, live refresh.
-- **Projects** — create/delete project containers (assets stay in the library; quick captures need none).
-- **Settings** — recording defaults (fps, quality, encoder preference, cursor) persisted in SQLite.
-- **Headless CLI** (`rustycorder --headless …`): `probe`, `record`, `shot`, `library` — JSON output, isolated
-  profiles via `--data-dir`, used by CI, benchmarks and scripts.
-- **Still landing (see PLAN.md):** region freeze picker overlay, recording HUD, tray icon + global hotkeys,
-  webcam PiP, project bundles/import-export (`.rcproj`), the non-destructive editor, webcam/system-audio
-  mixing UI, light theme/i18n, packaging installers smoke and the M6 updater.
+- **Quick record** — monitor, full screen, or a region picked in a freeze-frame selector (drag a rectangle
+  over the frozen monitor, `Enter` confirms, `Esc` cancels); microphone (`default`/device/no audio) and
+  system-audio loopback via WASAPI; hardware encoder ladder (NVENC → AMF → QSV → MF → x264); pause/resume as
+  crash-safe MKV segments; finalize to H.264/AAC MP4 (faststart) into the SQLite library; interrupted
+  sessions are recovered at startup.
+- **Quick screenshots** — full monitor / virtual desktop, or a cropped region; PNG saved to the library and
+  copied to the clipboard in one step (`Screenshot saved · copied to clipboard`).
+- **Library** — virtualized rows, name search, kind filter, reveal in Explorer, delete to trash, live
+  refresh, and **Edit** on recordings to open the editor.
+- **Editor (non-destructive EDL)** — timeline with keep intervals (trim start/end, split, remove section,
+  reset), undo/redo, frame-at-playhead preview, crop presets, camera overlay corner/size/visible, microphone
+  and system volume, output name, export to a new MP4 asset (stream-copy fast path for simple trims;
+  filter-graph re-encode for cuts/crop/overlay/volume) with export history in SQLite.
+- **Projects & `.rcproj` bundles** — create/delete projects; export a project (or the whole library backup)
+  as a `.rcproj` ZIP (`manifest.json` + `data/export.json` + content-addressed media); import with a
+  validated preview (New / Already present / Conflicts renamed) and transactional apply.
+- **Settings** — recording defaults (fps, quality, encoder preference, cursor, system audio) persisted in
+  SQLite.
+- **Headless CLI** (`rustycorder --headless …`): `probe`, `record`, `shot`, `library`, `export` — JSON
+  output, isolated profiles via `--data-dir`, used by CI, benchmarks and scripts.
+- **Still landing (see PLAN.md):** tray icon + global hotkeys + recording HUD, per-display overlay
+  picker, webcam recording/PiP, lazy thumbnails, 60 s A/V-sync + 4K/moving-content benchmarks, light
+  theme/i18n, release signing and the M6 self-updater.
 
 ## Stack
 

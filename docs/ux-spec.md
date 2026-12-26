@@ -105,6 +105,8 @@ Sections (left nav inside the screen or stacked):
 ## 4. Overlays
 
 - **Region picker:** on a capture-region action, freeze the monitor under the cursor and show it full-screen
+  *(alpha 2: implemented as a full-window modal in the main window over the frozen monitor frame, with the
+  same drag/dim/label/Enter/Esc behavior; true per-display OS overlay windows are the later polish)*
   (one overlay per monitor, covering the virtual desktop) with dimmed outside area; drag to draw a rectangle
   (live W×H label in physical pixels near the cursor); adjust handles before confirming; `Enter` or mouse-up
   confirms (mouse-up confirms only if drag > 4 px; handles refine while still in the picker), `Esc` cancels,

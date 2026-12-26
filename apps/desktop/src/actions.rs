@@ -65,6 +65,15 @@ impl AppState {
         }
     }
 
+    /// Toggles recording of system audio (WASAPI loopback of the default output) and saves the
+    /// default. The next plan built by `capture_plan` carries the new flag.
+    pub fn set_system_audio(&mut self, on: bool, tx: &mut Tx) {
+        if self.defaults.system_audio != on {
+            self.defaults.system_audio = on;
+            self.save_defaults(tx);
+        }
+    }
+
     /// Persists the record defaults in live mode (coalesced worker job); demo keeps them local.
     fn save_defaults(&mut self, tx: &mut Tx) {
         if self.service.is_none() {

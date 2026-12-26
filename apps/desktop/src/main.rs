@@ -16,9 +16,11 @@
 //!   fonts, `AppSpec` (scenes, setup, poll, on_key) and the root `view`.
 //! * `theme.rs` — "Graphite & Signal" tokens, type scale, metrics and formatters.
 //! * `state.rs` — `AppState`, screens, toast stack and every local transition (no I/O).
-//! * `bridge.rs` — worker job runner, event drain, job application and toast expiry (`poll`).
+//! * `region.rs` — freeze-first region picker: picker state, pixel geometry and transitions.
+//! * `bridge.rs` — worker job runner, event drain, job application and toast expiry (`poll`),
+//!   including the clipboard payload prepared off the UI thread for saved screenshots.
 //! * `demo.rs` — deterministic synthetic fixtures and `--scene` setups.
-//! * `ui/` — shell (sidebar, toasts, shared widgets) and the four screens.
+//! * `ui/` — shell (sidebar, toasts, shared widgets), the four screens and the region picker.
 
 #![forbid(unsafe_code)]
 // Release builds are GUI-subsystem executables: launching from Explorer/Start Menu must not open
@@ -28,14 +30,21 @@
 
 mod actions;
 mod bridge;
+mod bundles;
 mod demo;
+mod editor;
+mod editor_flow;
+mod editor_session;
+mod jobs;
+mod region;
+mod scenes;
 mod state;
 #[cfg(test)]
 mod tests;
 mod theme;
 mod ui;
 
-use rune::{AppSpec, Cx, El, KeyEvent, Tx, Waker};
+use rune::{AppSpec, Cx, El, Key, KeyEvent, Tx, Waker};
 use rustycorder_app::{AppPaths, AppService};
 use state::{AppState, Boot, Screen};
 use theme::Palette;
@@ -72,9 +81,65 @@ fn poll(s: &mut AppState, now: f64, tx: &mut Tx) -> bool {
     bridge::poll(s, now, tx)
 }
 
-/// Global keys not consumed by a focused control: Ctrl+1..4 jump between screens.
-fn on_key(s: &mut AppState, ev: &KeyEvent, _tx: &mut Tx) -> bool {
+/// Global keys not consumed by a focused control: Ctrl+1..4 jump between screens. While the
+/// region picker is open, Enter confirms a valid selection and Esc cancels back to Home.
+/// The import preview cancels on Esc and confirms on Enter; the editor owns Esc (back),
+/// Delete (remove at playhead), S (split), Ctrl+Z/Y (undo/redo) and Ctrl+E (export).
+fn on_key(s: &mut AppState, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if s.boot_error.is_some() {
+        return false;
+    }
+    if s.picker.is_some() {
+        if ev.key == Key::Escape {
+            s.cancel_region_picker(tx);
+            return true;
+        }
+        if ev.key == Key::Enter {
+            s.confirm_region_picker(tx);
+            return true;
+        }
+        return false;
+    }
+    if s.import_flow.is_some() {
+        if ev.key == Key::Escape {
+            s.cancel_import();
+            return true;
+        }
+        if ev.key == Key::Enter {
+            s.confirm_import(tx);
+            return true;
+        }
+        return false;
+    }
+    if s.editor.is_some() {
+        if ev.key == Key::Escape {
+            s.editor_back(tx);
+            return true;
+        }
+        if ev.key == Key::Delete {
+            s.editor_remove();
+            return true;
+        }
+        if ev.is_command('z') {
+            s.editor_undo();
+            return true;
+        }
+        if ev.is_command('y') {
+            s.editor_redo();
+            return true;
+        }
+        if ev.is_command('e') {
+            s.editor_export(tx);
+            return true;
+        }
+        let plain = !ev.mods.cmd && !ev.mods.ctrl && !ev.mods.alt && !ev.mods.logo;
+        if let Key::Text(text) = &ev.key
+            && plain
+            && text.eq_ignore_ascii_case("s")
+        {
+            s.editor_split();
+            return true;
+        }
         return false;
     }
     const NAV: [(char, Screen); 4] = [
@@ -94,9 +159,10 @@ fn on_key(s: &mut AppState, ev: &KeyEvent, _tx: &mut Tx) -> bool {
     false
 }
 
-/// Root view: sidebar + active screen + toast overlay, rendered from `AppState`.
-fn view(s: &AppState, _cx: &mut Cx<AppState>) -> El {
-    ui::root(s, &Palette::dark())
+/// Root view: sidebar + active screen (or the full-window region picker) + toast overlay,
+/// rendered from `AppState`.
+fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
+    ui::root(s, cx, &Palette::dark())
 }
 
 /// App specification shared by the live binary, Rune headless tooling and tests.

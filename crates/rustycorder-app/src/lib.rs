@@ -7,6 +7,7 @@
 
 pub mod audio_pipe;
 pub mod cli;
+pub mod editor;
 pub mod error;
 pub mod events;
 pub mod journal;
@@ -18,6 +19,7 @@ pub mod service;
 pub mod settings;
 pub mod supervisor;
 
+pub use editor::{EditorDocument, ExportedAsset};
 pub use error::AppError;
 pub use events::{
     AppEvent, EVENT_QUEUE_CAP, EventQueue, RecordingProgress, RecordingSnapshot, ToastLevel,
@@ -35,7 +37,12 @@ pub use supervisor::TestSource;
 pub use rustycorder_capture::{
     AudioDevice, LocalStamp, MonitorRef, ScreenImage, capture_monitor, local_now,
 };
+pub use rustycorder_core::capture::clamp_even_region;
 pub use rustycorder_core::{
-    AssetKind, AudioPlan, CapturePlan, EncoderPreference, Quality, RecordingState, Rect,
+    AssetKind, AudioPlan, CameraSource, CapturePlan, Edl, EdlError, EdlSource, EncoderPreference,
+    NormRect, OutputPrefs, Overlay, OverlayKind, Quality, RecordingState, Rect, TimeRange, Volume,
 };
-pub use rustycorder_store::{Asset, AssetFilter, Project, ProjectFilter};
+pub use rustycorder_store::{
+    Asset, AssetFilter, BundleSummary, ExportRow, ImportDisposition, ImportPlan, ImportReport,
+    PlannedAsset, PlannedProject, Project, ProjectFilter, StoredEdit,
+};

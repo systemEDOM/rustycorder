@@ -111,10 +111,16 @@ pub struct Palette {
     pub focus_select: Color,
     pub warning_soft: Color,
     pub warning_line: Color,
+    pub success_soft: Color,
+    pub success_line: Color,
     pub danger_soft: Color,
     pub danger_line: Color,
     /// Elevation shadow for toasts and popovers.
     pub shadow: Color,
+    /// Dim layer drawn over the frozen frame outside the region picker selection.
+    pub scrim: Color,
+    /// Lighter dim over the frozen frame while the region picker has no selection yet.
+    pub scrim_soft: Color,
 }
 
 impl Palette {
@@ -150,9 +156,13 @@ impl Palette {
             focus_select: focus.alpha(0.35),
             warning_soft: warning.alpha(0.14),
             warning_line: warning.alpha(0.45),
+            success_soft: success.alpha(0.14),
+            success_line: success.alpha(0.45),
             danger_soft: danger.alpha(0.14),
             danger_line: danger.alpha(0.45),
             shadow: c(0x00, 0x00, 0x00).alpha(0.45),
+            scrim: c(0x00, 0x00, 0x00).alpha(0.58),
+            scrim_soft: c(0x00, 0x00, 0x00).alpha(0.32),
         }
     }
 }

@@ -233,7 +233,7 @@ exports; the same container is used for full-library backups.
 manifest.json            required, ≤ 4 MiB, UTF-8, no BOM
 data/export.json         required, logical rows (no rowids, no absolute/local paths)
 media/<sha256>.<ext>     content-addressed media referenced by assets
-thumbnails/<sha256>.jpg  optional cached thumbnails (never required)
+thumbnails/<sha256>.jpg  optional cached thumbnails (foreign bundles only; validated by name, never extracted)
 ```
 
 `manifest.json`:
@@ -246,19 +246,23 @@ thumbnails/<sha256>.jpg  optional cached thumbnails (never required)
   "scope": "project",
   "app_version": "0.1.0",
   "exported_at": "2026-12-25T18:03:22Z",
-  "counts": { "projects": 1, "assets": 12, "edits": 4, "tags": 3, "presets": 1 },
+  "counts": { "projects": 1, "assets": 12, "edits": 4, "presets": 1 },
   "files": [
-    { "path": "media/3f2a…c1.mp4", "sha256": "3f2a…c1", "bytes": 10485760, "kind": "media" },
-    { "path": "thumbnails/3f2a…c1.jpg", "sha256": "…", "bytes": 18322, "kind": "thumbnail" }
+    { "path": "media/3f2a…c1.mp4", "sha256": "3f2a…c1", "bytes": 10485760, "kind": "media" }
   ]
 }
 ```
 
-`data/export.json` (v1): `{ "v": 1, "projects": [...], "assets": [...], "edits": [...], "tags": [...],
-"asset_tags": [...], "presets": [...] }`. Asset rows reference media as `"media": "media/<sha256>.<ext>"` and
-thumbnails as `"thumbnail": "thumbnails/<sha256>.jpg"` (bundle-relative), never the local `rel_path`. `scope:
-"project"` exports exactly one project + its assets/edits/tags/presets; `"library"` exports everything not
-deleted (including quick captures).
+`data/export.json` (v1): `{ "v": 1, "projects": [...], "assets": [...], "edits": [...],
+"presets": [...] }` (tags are not part of bundle v1). Asset rows reference media as `"media": "media/<sha256>.<ext>"`
+and carry `"thumbnail": null` on export (bundle-relative, never the local `rel_path`); foreign `thumbnails/<sha256>.jpg`
+entries validate against the name rules above and are ignored. `scope: "project"` exports exactly one project + its
+live assets/edits and zero presets; `"library"` exports everything not deleted (including quick captures) plus all
+presets. `manifest.files` lists every `media/...` entry (`"kind": "media"`); counts are informational and recomputed
+from the rows on import (mismatches surface as probe warnings, never trusted for allocation). Rejections surface as
+`StoreError::Bundle { code, detail }` with stable codes (`zip_slip`, `bad_manifest`, `bad_export`, `hash_mismatch`,
+`size_mismatch`, `zip_bomb`, `too_large`, `unsupported_version`, `unexpected_entry`, `unlisted_entry`, `missing_entry`,
+`missing_media`, …).
 
 ### 5.1 Export job
 
@@ -276,23 +280,31 @@ job fails with a clear error listing the asset name (no silent skip).
    per-file uncompressed ≤ 16 GiB (streamed), total uncompressed ≤ 128 GiB, and for any entry > 1 MiB whose
    compressed size is known, reject ratio > 200:1 (zip-bomb guard). Reject entries that: start with `/` or a
    drive letter or `\\` (UNC), contain `..` segments, contain `:` (NTFS ADS), contain NUL/control chars, end
-   with `/` unless a directory entry (directories are ignored), duplicate or case-insensitively collide with
-   another entry, are not listed in `manifest.files` (except `manifest.json` and `data/export.json`), or have
-   unknown kinds. Unknown `format_version` → clean error.
+   with `/` unless a directory entry (all directory entries are rejected as `unexpected_entry`), duplicate or
+   case-insensitively collide with another entry, are not listed in `manifest.files` (except `manifest.json`,
+   `data/export.json` and ignored `thumbnails/<sha256>.jpg`), or have unknown kinds. Unknown `format_version` → clean error.
 2. **Extract to staging** (`tempfile::tempdir_in(library_root)`): stream each media file, hash while writing
    with `create_new`, compare sha256 + byte length to manifest **and** to the name; mismatch aborts. Reject any
-   media extension not in `{mp4, mkv, webm, mov}` (videos) or `{png, jpg, jpeg, webp}` (screenshots).
+   media extension not in `{mp4, mkv, webm, mov}` (videos) or `{png, jpg, jpeg, webp}` (screenshots). Thumbnails
+   are never extracted.
 3. **Validate logical data:** parse `export.json` strictly (`deny_unknown_fields`), validate EDLs with the core
    normalizer, reject asset kinds not matching extension family, reject absolute paths, reject any `file`
    reference inside an EDL leaving the asset folder.
-4. **Preview plan** (no DB writes): classify each project/asset against the local DB: `New`, `AlreadyPresent`
-   (same sha256 exists locally → link, don't duplicate the file), `Conflict` (same UUID exists with different
-   content → import as new UUID, name suffixed " (importado)"), tags merge by name. Return counts + warnings;
-   UI shows them before "Importar".
-5. **Apply** re-runs validation + planning inside one `BEGIN IMMEDIATE` transaction; media files are moved
-   from staging into `media` content-addressed names (`library/…` by asset kind) with no-clobber rename; then
-   rows are inserted (new UUIDv7 when an id is taken, FK remap map), edits/tags/presets follow; any error rolls
-   back the DB and removes newly copied files. Keep original `created_at_ms`; set `updated_at_ms = now`.
+4. **Preview plan** (no DB writes): classify each project/asset against the local DB as `New`, `AlreadyPresent`
+   or `ConflictRenamed`: `AlreadyPresent` when an asset's sha256 matches a live local asset (or an earlier asset
+   in the same bundle) → no row is inserted and no bytes are copied (the existing asset stays canonical; its edit
+   from the bundle is skipped); `ConflictRenamed` when a bundle UUID already exists locally with different content
+   → import under a fresh UUIDv7 with name suffixed " (imported)" (projects always, assets unless already ending
+   with it, truncated to name limits). Presets are planned only when `(kind, name)` is free locally and earlier
+   in the bundle. Return counts + warnings; UI shows them before "Importar".
+5. **Apply**: validation/staging finishes before the transaction; inside one `BEGIN IMMEDIATE` transaction the plan
+   is recomputed and applied: insert projects (id remap), then assets — media is copied from staging with
+   `create_new` + fsync to `recordings/<asset-id>/<sanitized stem>.<ext>` (recordings) or
+   `screenshots/<sanitized stem>.<ext>` (screenshots), suffixing `-2`, `-3`… when the file or `rel_path` exists, then
+   the row is inserted; edits follow with remapped asset ids (revision kept from the bundle, `updated_at_ms = now`);
+   non-colliding presets are inserted (fresh UUID if the preset id is taken, colliding `(kind, name)` skipped and
+   counted). Any error rolls back the DB and best-effort removes files copied during this apply. Keep original
+   `created_at_ms`; set `updated_at_ms = now` and `deleted_at_ms = NULL`.
 6. Imported EDLs never reference files outside their asset folder; imported media is never fed to FFmpeg before
    validation; every FFmpeg call on library files uses validated absolute paths, `-protocol_whitelist file`,
    no shell, `-nostdin`.

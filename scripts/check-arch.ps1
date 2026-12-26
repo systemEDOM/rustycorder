@@ -12,7 +12,7 @@ $errors = [System.Collections.Generic.List[string]]::new()
 
 $allowed = @{
     'rustycorder-core'    = @('serde', 'uuid', 'thiserror')
-    'rustycorder-store'   = @('rustycorder-core', 'rusqlite', 'rusqlite_migration', 'serde', 'serde_json', 'thiserror', 'uuid')
+    'rustycorder-store'   = @('rustycorder-core', 'rusqlite', 'rusqlite_migration', 'serde', 'serde_json', 'sha2', 'tempfile', 'thiserror', 'uuid', 'zip')
     'rustycorder-media'   = @('rustycorder-core', 'serde', 'serde_json', 'thiserror', 'windows')
     'rustycorder-capture' = @('rustycorder-core', 'serde', 'thiserror', 'png', 'wasapi', 'windows', 'interprocess')
     'rustycorder-app'     = @('rustycorder-core', 'rustycorder-store', 'rustycorder-media', 'rustycorder-capture', 'serde', 'serde_json', 'thiserror', 'uuid', 'sha2', 'interprocess', 'png')

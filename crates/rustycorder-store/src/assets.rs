@@ -11,13 +11,13 @@ use crate::models::{
     validate_rel_path, validate_sha256,
 };
 
-const ASSET_COLUMNS: &str = "id, project_id, kind, name, rel_path, thumb_rel_path, bytes, sha256, \
+pub(crate) const ASSET_COLUMNS: &str = "id, project_id, kind, name, rel_path, thumb_rel_path, bytes, sha256, \
 duration_ms, width, height, fps, vcodec, acodec, created_at_ms, updated_at_ms, deleted_at_ms";
 
 const ASSET_ORDER: &str = "ORDER BY created_at_ms DESC, id DESC";
 
 /// SQLite-shaped asset row before kind and integer range validation.
-struct RawAsset {
+pub(crate) struct RawAsset {
     id: String,
     project_id: Option<String>,
     kind: String,
@@ -37,7 +37,7 @@ struct RawAsset {
     deleted_at_ms: Option<i64>,
 }
 
-fn map_raw_asset(row: &Row<'_>) -> rusqlite::Result<RawAsset> {
+pub(crate) fn map_raw_asset(row: &Row<'_>) -> rusqlite::Result<RawAsset> {
     Ok(RawAsset {
         id: row.get(0)?,
         project_id: row.get(1)?,
@@ -67,7 +67,7 @@ fn corrupt(id: &str, detail: impl Into<String>) -> StoreError {
     }
 }
 
-fn decode_asset(raw: RawAsset) -> Result<Asset, StoreError> {
+pub(crate) fn decode_asset(raw: RawAsset) -> Result<Asset, StoreError> {
     let kind = AssetKind::from_db(&raw.kind)
         .ok_or_else(|| corrupt(&raw.id, format!("unknown asset kind '{}'", raw.kind)))?;
     let bytes = u64::try_from(raw.bytes)

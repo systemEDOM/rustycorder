@@ -24,5 +24,13 @@ All notable changes to Rustycorder are documented in this file. The format follo
 - Packaging: portable ZIP + per-user Inno Setup installer with bundled FFmpeg 9, SHA-256 manifest and
   third-party notices; `scripts/bench.ps1`; CI/security workflows; ADR-0008 (gfxcapture) and ADR-0009
   (Job Object unsafe exception in media).
+- **Alpha 2:** `.rcproj` bundle export/import (store `bundle` module: project + library scope, validated
+  preview, transactional apply, zip-slip/bomb/entry guards; Projects UI preview dialog + project export +
+  backup export); non-destructive editor (EDL `open_editor`/`save_edit` with optimistic revisions,
+  `preview_frame`, `export_args`/`export_edit` with stream-copy fast path and filter-graph re-encode for
+  cuts/crop/camera overlay/volume, `exports` history, CLI `export`); Rune Editor screen (timeline with
+  keep segments, trim/split/remove/reset, undo/redo, crop/camera/audio inspector, frame preview, export
+  busy/success strip); in-window freeze region picker for region screenshots and region recording;
+  screenshot clipboard copy; system-audio toggle (Home + Settings); exports repository.
 
 [Unreleased]: https://github.com/systemEDOM/rustycorder/commits/main

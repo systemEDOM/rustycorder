@@ -258,20 +258,36 @@ Summary only — full schema, EDL and bundle format are in `docs/data-formats.md
 
 ## 9. Editor and export pipeline (M4)
 
-- Editor edits the `Edl` only; the source files are never rewritten. EDL save is debounced and
-  revision-checked.
-- **Preview:** filmstrip + frame-at-playhead produced by `rustycorder-media` thumbnail/frame jobs (cached,
-  debounced, cancellable, latest-wins). No decoder inside our UI process in v1 (Rune `Player` playback is an
-  optional measured stretch; turning it on must not regress budgets).
-- **Export:** pure `Edl + source info + preset → FFmpeg args` builders.
-  - *Fast path:* no crop/overlay/volume changes and keep-interval spans the whole clip (or trims only at the
-    start/end) → `-c copy` stream-copy in MP4 where container/timestamps permit; otherwise re-encode video.
-  - *General path:* `trim/atrim` → `concat` (video) / `concat` (audio) → `crop` → `overlay` (webcam) →
-    `volume`/`amix` filter graph, hardware encoder ladder first, progress parsed like recording.
-  - Output MP4 faststart into the library as a new asset; an `exports` row records source asset, EDL hash,
-    preset and FFmpeg version. Failures keep the partial file in temp and report a structured error.
-- Golden tests feed synthetic lavfi fixtures through the real FFmpeg and assert `ffprobe` facts (duration,
-  streams, codecs, resolution, overlay/crop geometry, sampled pixels/audio levels).
+Status: alpha 2 implementation (see `PLAN.md` M4 cards for evidence and the deferred items).
+
+- Editor edits the `Edl` only; source files are never rewritten. `open_editor` loads the stored edit (or
+  `Edl::default_for(source)`), saves go through `save_edit(asset_id, expected_revision, &edl)` with optimistic
+  revision checks (`StoredEdit.revision`), and the UI saves before export and when leaving the editor (an
+  idle debounced autosave is not implemented yet).
+- **Preview:** one frame at the playhead via `AppService::preview_frame(asset_id, at_ms)` — FFmpeg decodes a
+  single `rawvideo` RGBA frame to stdout (`preview_frame_args`, `-ss` before `-i`), clamped to
+  `[0, duration_ms - 100]` so the seek never lands past the last frame; the UI wraps it in `Pixels::from_rgba`
+  with a 120 ms debounce, one worker job in flight, stale results dropped by playhead match. Filmstrip
+  thumbnails/cached frames and cancellable preview jobs are deferred; no decoder runs inside the UI process.
+- **Export:** pure `Edl + source + camera path + encoder/quality + audio_tracks -> FFmpeg argv` builder
+  (`rustycorder-media::export_args`, `run_export`):
+  - *Fast path (`-c copy`):* single keep interval (full, trim start, or trim end) with no crop, no visible
+    camera overlay and both volumes at 1.0 → `[-ss in] -i source [-t out-in] -map 0 -c copy -movflags
+    +faststart`. Keyframe-accurate (alpha).
+  - *General path (one `filter_complex` graph):* per-stream `split` → `trim`/`atrim` + `setpts`/`asetpts` →
+    `concat`; optional `crop=trunc(iw*w/2)*2:…`; optional camera `scale` to the normalized rect (relative to
+    the output canvas, even dims) + `overlay=x=trunc(W*x):y=trunc(H*y):eof_action=pass`; per audio track
+    `volume` (single track uses `volume.mic`; two tracks use `volume.mic` then `volume.system`); hardware
+    encoder ladder (`Auto`) + quality args + `-g fps*2`; `-an` when no audio tracks.
+  - App `export_edit` renders to `recordings/<new-id>/work/export.part.mp4`, probes it, renames to
+    `recordings/<new-id>/<name>.mp4`, inserts the result Recording asset and an `exports` history row
+    (`edl_sha256`, preset, FFmpeg version), then emits `LibraryChanged`. Failures remove the temp output and
+    empty folders; the source asset is untouched.
+  - Alpha limitations: camera overlay starts at camera t=0 and is not re-trimmed per keep interval
+    (`eof_action=pass`); export is synchronous in a worker thread (no progress events or cancel yet); a
+    failure inserting the `exports` row after the asset insert can leave the new asset row/file in place.
+- Golden tests plus native lavfi-fixture exports assert `ffprobe` facts (duration, streams, codecs,
+  resolution, crop dims, overlay pixel samples, volume deltas, `-an`) — see `docs/benchmarks.md` alpha 2.
 
 ## 10. UI architecture (`apps/desktop`, Rune)
 
