@@ -23,7 +23,7 @@ if (-not $Exe) {
     $targetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $root 'target' }
     $Exe = Join-Path $targetDir 'release\rustycorder.exe'
 }
-if (-not (Test-Path -LiteralPath $Exe)) { throw "release binary not found: $Exe (run `cargo build --release -p rustycorder` first)" }
+if (-not (Test-Path -LiteralPath $Exe)) { throw "release binary not found: $Exe (run `cargo build --release -p rustycorder --no-default-features` or `just build` first)" }
 
 $benchDir = Join-Path $root 'target\bench'
 New-Item -ItemType Directory -Force -Path $benchDir | Out-Null

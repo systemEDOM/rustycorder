@@ -5,22 +5,35 @@ low-resource alternative to OBS Studio + ShareX for everyday capture: one hotkey
 screen recording (full monitor or region), microphone optional, projects optional, no account, no backend,
 no telemetry.
 
-> **Status: alpha 2 (v0.1 in progress).** The recording engine (FFmpeg 9 sidecar, hardware encoders,
+> **Status: alpha 3 (v0.1 in progress).** The recording engine (FFmpeg 9 sidecar, hardware encoders,
 > pause/resume segments, WASAPI microphone + system-audio loopback, crash recovery, SQLite library),
 > the Rune desktop UI with **region freeze picker, screenshot clipboard copy, projects, editor
-> (trim/cut, crop, camera placement, volume, frame preview, export)**, **`.rcproj` bundle export/import**
+> (trim/cut, crop, camera placement, volume, frame preview, export)**, **`.rcproj` bundle export/import**,
+> the **"Navy & Azure" brand identity** (always-navy sidebar with "Rustycorder by OmSoft", OS-following
+> Noche/Día light–dark themes, Montserrat typography, original app icon/logo in [`branding/`](branding/))
 > and the headless CLI are implemented and tested on Windows 11 — see [`PLAN.md`](PLAN.md) for the board
 > + evidence. Tray icon, global hotkeys, recording HUD, per-display OS overlays, webcam recording and
 > auto-update (M6) are the remaining milestones.
 
-![Rustycorder home](docs/assets/home.png)
+![Rustycorder home (dark)](docs/assets/home.png)
+![Rustycorder home (light)](docs/assets/home-light.png)
 ![Rustycorder library](docs/assets/library.png)
 ![Rustycorder editor](docs/assets/editor-trimmed.png)
-![Rustycorder bundle import](docs/assets/import-preview.png)
+![Rustycorder bundle import](docs/assets/import-preview-light.png)
 
 *(Screenshots are deterministic headless renders of demo scenes with synthetic data.)*
 
 ## Features available now (alpha, this build)
+
+- **Brand & appearance** — original **"Navy & Azure"** identity in the RustyTerm family: the sidebar is
+  always brand navy (`Rustycorder` + small `by OmSoft` beside the wordmark, `omsoft.com.mx` link), while the
+  rest of the UI follows the Windows light/dark setting ([`Noche`/`Día` palettes](branding/brand-guide.md));
+  bundled Montserrat + JetBrains Mono; app icon/window icon/exe/installer from `branding/`.
+- **Small & fast** — release exe **27.5 MiB** (−40 % vs alpha 2) on a lean Rune build (devtools and unused
+  codecs/fonts compiled out, `opt-level = "s"`), GPU-first launch, **0 % idle CPU/GPU**, zero supervisor
+  wakeups at rest, and no full-frame copy for region crops. On the reference laptop: ≈78 ms to window,
+  ≈270 ms to first paint, ≈87 MB working set, ≈62 MB private; measured before/after with
+  [`scripts/bench-ui.ps1`](scripts/bench-ui.ps1) (tables in [`docs/benchmarks.md`](docs/benchmarks.md) §Alpha 3).
 
 - **Quick record** — monitor, full screen, or a region picked in a freeze-frame selector (drag a rectangle
   over the frozen monitor, `Enter` confirms, `Esc` cancels); microphone (`default`/device/no audio) and
@@ -43,8 +56,8 @@ no telemetry.
 - **Headless CLI** (`rustycorder --headless …`): `probe`, `record`, `shot`, `library`, `export` — JSON
   output, isolated profiles via `--data-dir`, used by CI, benchmarks and scripts.
 - **Still landing (see PLAN.md):** tray icon + global hotkeys + recording HUD, per-display overlay
-  picker, webcam recording/PiP, lazy thumbnails, 60 s A/V-sync + 4K/moving-content benchmarks, light
-  theme/i18n, release signing and the M6 self-updater.
+  picker, webcam recording/PiP, lazy thumbnails, 60 s A/V-sync + 4K/moving-content benchmarks, i18n,
+  release signing and the M6 self-updater.
 
 ## Stack
 
@@ -59,6 +72,7 @@ rustup show                  # 1.101.0 (rustfmt + clippy)
 just --list
 just verify                  # fmt-check, clippy, architecture check, tests, doctests
 cargo run -p rustycorder     # launches the Rune UI (first build is heavy: Rune is large)
+just build                   # lean release exe: cargo build --release -p rustycorder --no-default-features
 ```
 
 Development needs Rust 1.101 (MSVC or GNU host toolchain) and, for media/recording features, FFmpeg 9.x and
@@ -75,6 +89,8 @@ dirs only — they never read your real library.
 - [`docs/testing.md`](docs/testing.md) — test layers, verification matrix, manual smoke checklist.
 - [`docs/security.md`](docs/security.md) — threat model, privacy, supply chain, agent policy.
 - [`docs/ux-spec.md`](docs/ux-spec.md) — screens, flows, shortcuts, tokens.
+- [`branding/brand-guide.md`](branding/brand-guide.md) — "Navy & Azure" identity: mark, icon family, palette,
+  typography and theme mapping (`branding/tokens.json`, SVGs, PNGs, `.ico`).
 - [`docs/learning.md`](docs/learning.md) — owner's Rust path and glossary (Spanish).
 - [`docs/adr/`](docs/adr/) — architecture decision records.
 - [`docs/third-party.md`](docs/third-party.md) — bundled third-party binaries and licenses.

@@ -98,7 +98,12 @@ fn setting_row(label: &str, help: &str, control: El, t: &Palette) -> El {
                 .min_w(0.0)
                 .gap(2.0)
                 .child(text(label.to_string()).font(ts::BODY_MEDIUM).color(t.text))
-                .child(text(help.to_string()).font(ts::CAPTION).color(t.text_muted)),
+                .child(
+                    text(help.to_string())
+                        .font(ts::CAPTION)
+                        .color(t.text_muted)
+                        .wrap(),
+                ),
         )
         .child(control)
 }

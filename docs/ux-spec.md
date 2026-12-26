@@ -172,42 +172,46 @@ Sections (left nav inside the screen or stacked):
 `PrintScreen` is intentionally not a default (Snipping Tool often owns it); it can be assigned manually if
 registerable. Registration failures are always shown, never silent.
 
-## 7. Visual language (“Graphite & Signal”)
+## 7. Visual language ("Navy & Azure")
 
-Dark theme default, light theme included. Semantic tokens only in code (no ad-hoc hex in widgets); exact
-values live in `theme.rs` (source of truth) and are summarized here:
+Rustycorder shares the **Navy & Azure** visual family of RustyTerm (inspired by omsoft.com.mx's deep-blue,
+rounded-loop language; all artwork is original). Source of truth: `branding/brand-guide.md`,
+`branding/tokens.json` and `apps/desktop/src/theme.rs`.
 
-| Token | Dark | Light |
+- **Sidebar = brand constant.** The rail is always brand navy (`#003473`, white/sky text, bright-azure
+  accent) in both themes, showing the mark, `Rustycorder` with a small `by OmSoft` on the same baseline,
+  and a small `omsoft.com.mx` link plus `RustyTerm family` in the footer.
+- **Content = OS-following light/dark.** `Palette::new(cx.system_dark())` resolves **"Noche"** (dark) or
+  **"Día"** (light); there is no in-app theme switch (follow the OS). Semantic tokens only in widgets.
+
+| Token | Noche (dark) | Día (light) |
 |---|---|---|
-| `bg` | `#0E1014` | `#F5F6F8` |
-| `surface` | `#15181E` | `#FFFFFF` |
-| `surface_high` | `#1D222B` | `#EEF1F4` |
-| `border` | `#2A313D` | `#DCE1E8` |
-| `text` | `#E9EDF3` | `#14181F` |
-| `text_muted` | `#98A2B3` | `#5C6878` |
-| `signal` (record/accent) | `#FF5A4E` | `#E0433A` |
-| `signal_hover` | `#FF756B` | `#C9372F` |
-| `focus` (selection/info) | `#5AA9FF` | `#1F6FEB` |
-| `success` | `#3DD68C` | `#178A52` |
-| `warning` (paused) | `#F5B84D` | `#B26B00` |
-| `danger` | `#E5484D` | `#C8323A` |
+| `bg` | `#001B3F` | `#F3F6FB` |
+| `surface` | `#00214D` | `#FFFFFF` |
+| `surface_high` | `#00295C` | `#EAF1F9` |
+| `border` | rgba(143,188,255,.20) | `#D7E1EE` |
+| `text` / `text_muted` | `#F2F7FF` / `#9DB3D6` | `#0B1F3A` / `#4B5E78` |
+| `signal` (record red) | `#FF7A7A` | `#C4322B` |
+| `focus` (accent fill) | `#5AA2FF` | `#0061FF` |
+| `focus_text` / `focus_ring` | `#8FBCFF` / `#8FBCFF` | `#0052D9` / `#0047BF` |
+| `success` / `warning` / `danger` | `#4FD6A0` / `#FFB454` / `#FF8A8A` | `#0B6B45` / `#8A5608` / `#B42318` |
 
-- **Type:** UI font bundled `Inter` (Regular/Medium/SemiBold); numbers/timers/shortcuts `JetBrains Mono`
-  (Medium/SemiBold) — bundled with license files for deterministic headless snapshots. Scale: display 28/600,
-  title 20/600, heading 16/600, body 14/400, label 13/500, caption 12/400, timer-mono 14/600 (HUD timer 16/600).
+- **Type:** UI font bundled **Montserrat** (Regular/Medium/SemiBold/Bold; display 28/700, title 20/600,
+  heading 16/600, body 14/400, label 13/500, caption 12/400, wordmark 16/700 + byline 11/500); numbers,
+  timers and shortcuts **JetBrains Mono** (Medium/Bold; timer-mono 14/700). Both SIL OFL 1.1 with licence
+  files for deterministic headless snapshots.
 - **Spacing:** 4 · 8 · 12 · 16 · 24 · 32; control height 32 (compact 28, large 44 for capture cards).
 - **Radii:** 6 (controls) · 10 (cards) · 14 (dialogs/popovers) · full (pills). **Elevation:** dialog/popover
   shadow only; restrained borders otherwise.
 - **Motion:** 120–200 ms snappy springs for hover/press/overlay enter; none for the recording timer; respect
   reduced-motion if Rune exposes it.
-- **Components:** use `rune-kit` (`Button`, `IconButton`, `Select`, `Combobox`, `Switch`, `SegmentedControl`,
-  `Slider`, `Dialog`, `Popover`, `Menu`, `Toast`, `Tooltip`, `Card`, `Badge`, `Kbd`, `Progress`, `Sidebar`,
-  `Toolbar`, `SplitView`, `Tabs`, `TextInput`, `ColorPicker` n/a) themed with our `Kit`/tokens. Recorder-specific
-  widgets (capture cards, asset grid card, filmstrip timeline, region selection layer, HUD pill) are built in
-  `apps/desktop/src/ui/` and reused, never duplicated per screen.
-- **Icon/logo (placeholder for M5):** rounded screen frame with a signal dot; app icon `icon-256.png` via
-  `include_bytes!` + `rune::set_app_icon`; final brand assets land in `branding/` (tokens.json, guide, svg,
-  ico) before v0.1.0.
+- **Components:** shared recorder widgets live in `apps/desktop/src/ui/` (capture cards, rows, segmented
+  controls, switch, region selection layer, editor timeline/inspector, import dialog) and read palette
+  tokens only; never duplicated per screen.
+- **Icon/logo:** original "capture ring" mark (rounded loop + record dot), navy squircle app icon delivered
+  in `branding/` (`icon-16/32/64/128/256/512.png`, `favicon.ico`, SVG sources, light/dark lockups, guide,
+  tokens). In the app: vector mark drawn from the SVG path in the sidebar, `icon-256.png` via
+  `rune::set_app_icon` for window/taskbar/Alt+Tab, embedded `.ico` in the `.exe` and Inno Setup installer.
 
 ## 8. Accessibility and language
 

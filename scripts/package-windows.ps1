@@ -27,8 +27,9 @@ $Version = ($Version.TrimStart('v')) -replace '\+.*$', ''
 if (-not $Version) { throw "Version must not be empty" }
 
 if (-not $SkipBuild) {
-    Write-Host "Building release binary (thin LTO; Rune is large, this can take a while)..."
-    cargo build --release --locked -p rustycorder
+    Write-Host "Building release binary (lean Rune features, thin LTO; Rune is large, this can take a while)..."
+    # --no-default-features drops the app's `tooling` default feature (Rune devtools/headless stack).
+    cargo build --release --locked -p rustycorder --no-default-features
     if ($LASTEXITCODE -ne 0) { throw "cargo build --release failed" }
 }
 
@@ -106,6 +107,17 @@ foreach ($f in 'architecture.md', 'data-formats.md', 'security.md', 'ux-spec.md'
 }
 foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE') {
     if (Test-Path (Join-Path $root $f)) { Copy-Item (Join-Path $root $f) (Join-Path $stage 'licenses') }
+}
+# Brand assets (guide, tokens, favicon, icon and logo families) ride along in the portable ZIP.
+$brandSrc = Join-Path $root 'branding'
+if (Test-Path -LiteralPath $brandSrc) {
+    $brandDst = Join-Path $stage 'branding'
+    New-Item -ItemType Directory -Force -Path $brandDst | Out-Null
+    foreach ($pattern in 'brand-guide.md', 'tokens.json', 'favicon.ico', 'icon-*.png', 'logo-*.png') {
+        Get-ChildItem -Path (Join-Path $brandSrc $pattern) -File -ErrorAction SilentlyContinue | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName (Join-Path $brandDst $_.Name) -Force
+        }
+    }
 }
 $fontLicenses = Join-Path $root 'apps\desktop\assets\fonts\OFL-*.txt'
 Get-ChildItem -Path $fontLicenses -ErrorAction SilentlyContinue | ForEach-Object {

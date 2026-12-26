@@ -38,6 +38,7 @@ VersionInfoCompany={#AppPublisher}
 VersionInfoDescription={#AppName} Setup
 VersionInfoProductName={#AppName}
 VersionInfoProductVersion={#AppVersion}
+SetupIconFile=..\..\branding\favicon.ico
 
 PrivilegesRequired=lowest
 DefaultDirName={localappdata}\Programs\{#AppName}

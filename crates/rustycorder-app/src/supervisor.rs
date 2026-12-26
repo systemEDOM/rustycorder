@@ -32,6 +32,9 @@ use crate::service::{Inner, lock};
 
 /// Minimum interval between progress/elapsed emissions (≤ 4 Hz).
 pub(crate) const PROGRESS_EMIT_INTERVAL: Duration = Duration::from_millis(250);
+/// Supervisor wake-up cadence while a recording is live (drains FFmpeg progress and detects
+/// unexpected exits). Idle blocks on the command channel with no timeout: zero periodic wakeups.
+const ACTIVE_POLL_TIMEOUT: Duration = Duration::from_millis(50);
 /// Timeout for finalize (concat + remux) of a recording.
 pub(crate) const FINALIZE_TIMEOUT: Duration = Duration::from_secs(180);
 /// Timeout for probing the final file.
@@ -89,6 +92,24 @@ pub(crate) struct Supervisor {
     last_emit: Option<Instant>,
 }
 
+/// Blocks for the next supervisor command (or a poll tick while a recording is live).
+///
+/// Idle (`active == false`): blocks on the channel until a command arrives or every sender is
+/// dropped — no timeout, so an idle app performs zero supervisor wakeups. Active: waits at most
+/// [`ACTIVE_POLL_TIMEOUT`] and returns `None` on timeout so the caller can drain FFmpeg progress
+/// and notice unexpected exits. A disconnected channel maps to `Shutdown` in both states.
+fn recv_command(rx: &Receiver<SupervisorCommand>, active: bool) -> Option<SupervisorCommand> {
+    if active {
+        match rx.recv_timeout(ACTIVE_POLL_TIMEOUT) {
+            Ok(command) => Some(command),
+            Err(RecvTimeoutError::Timeout) => None,
+            Err(RecvTimeoutError::Disconnected) => Some(SupervisorCommand::Shutdown),
+        }
+    } else {
+        Some(rx.recv().unwrap_or(SupervisorCommand::Shutdown))
+    }
+}
+
 /// Thread entry point: runs until `Shutdown` or until the command channel closes.
 pub(crate) fn run(inner: Arc<Inner>, rx: Receiver<SupervisorCommand>) {
     let mut supervisor = Supervisor {
@@ -97,18 +118,10 @@ pub(crate) fn run(inner: Arc<Inner>, rx: Receiver<SupervisorCommand>) {
         last_emit: None,
     };
     loop {
-        match rx.recv_timeout(Duration::from_millis(50)) {
-            Ok(command) => {
-                if !supervisor.handle(command) {
-                    break;
-                }
-            }
-            Err(RecvTimeoutError::Timeout) => {}
-            Err(RecvTimeoutError::Disconnected) => {
-                if !supervisor.handle(SupervisorCommand::Shutdown) {
-                    break;
-                }
-            }
+        if let Some(command) = recv_command(&rx, supervisor.active.is_some())
+            && !supervisor.handle(command)
+        {
+            break;
         }
         supervisor.poll_live();
     }
@@ -676,7 +689,8 @@ impl Supervisor {
     // ----- Live progress / unexpected exits ----------------------------------------------
 
     /// Drains progress messages and detects unexpected FFmpeg exits. Called after every command
-    /// and at least every 50 ms while idle.
+    /// and at least every 50 ms while a recording is active; the idle loop blocks on the command
+    /// channel and never polls.
     fn poll_live(&mut self) {
         let (last_progress, exited, accumulated, seg_index) = {
             let Some(active) = self.active.as_mut() else {
@@ -738,6 +752,10 @@ impl Supervisor {
                 .unwrap_or(true);
             if due {
                 self.last_emit = Some(Instant::now());
+                // `RecordingProgress` carries `elapsed_ms`; the UI timer advances from that event,
+                // so the periodic tick updates the shared snapshot without emitting a full
+                // `StateChanged` clone. Real state transitions still emit `StateChanged`.
+                lock(&self.inner.snapshot).elapsed_ms = elapsed;
                 self.inner
                     .events
                     .push(AppEvent::RecordingProgress(RecordingProgress {
@@ -748,7 +766,6 @@ impl Supervisor {
                         total_size: state.total_size,
                         segment_index: seg_index,
                     }));
-                self.update_snapshot(|s| s.elapsed_ms = elapsed);
             }
         }
     }
@@ -820,6 +837,61 @@ mod tests {
             sample_rate: None,
             channels: None,
         }
+    }
+
+    #[test]
+    fn idle_supervisor_wait_blocks_without_polling() {
+        let (tx, rx) = std::sync::mpsc::channel::<SupervisorCommand>();
+        let worker = std::thread::spawn(move || {
+            let mut wakeups = 0u32;
+            loop {
+                match recv_command(&rx, false) {
+                    Some(SupervisorCommand::Shutdown) => break,
+                    Some(_) | None => wakeups += 1,
+                }
+            }
+            wakeups
+        });
+        // Stay idle for several active-poll periods: a polling idle loop would rack up timeouts.
+        std::thread::sleep(ACTIVE_POLL_TIMEOUT * 4);
+        tx.send(SupervisorCommand::Shutdown)
+            .expect("send shutdown to idle supervisor wait");
+        assert_eq!(
+            worker.join().expect("join idle supervisor wait"),
+            0,
+            "idle supervisor wait must block on recv() without polling"
+        );
+    }
+
+    #[test]
+    fn active_supervisor_wait_polls_at_progress_cadence() {
+        let (tx, rx) = std::sync::mpsc::channel::<SupervisorCommand>();
+        let started = Instant::now();
+        assert!(
+            recv_command(&rx, true).is_none(),
+            "active wait returns a timeout tick so progress can be drained"
+        );
+        assert!(started.elapsed() >= ACTIVE_POLL_TIMEOUT);
+        tx.send(SupervisorCommand::Pause).expect("send pause");
+        assert!(matches!(
+            recv_command(&rx, true),
+            Some(SupervisorCommand::Pause)
+        ));
+        drop(tx);
+        assert!(matches!(
+            recv_command(&rx, true),
+            Some(SupervisorCommand::Shutdown)
+        ));
+        assert!(matches!(
+            recv_command(&rx, false),
+            Some(SupervisorCommand::Shutdown)
+        ));
+        let (tx2, rx2) = std::sync::mpsc::channel::<SupervisorCommand>();
+        drop(tx2);
+        assert!(matches!(
+            recv_command(&rx2, false),
+            Some(SupervisorCommand::Shutdown)
+        ));
     }
 
     #[test]

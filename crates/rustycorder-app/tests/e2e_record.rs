@@ -511,3 +511,78 @@ fn cli_lavfi_record_then_library_lists_it() {
     ]);
     assert_eq!(code, 0);
 }
+
+/// Periodic progress ticks must not clone a full snapshot into `StateChanged`: while the
+/// recording stays in `Recording` with no commands, only `RecordingProgress` events are emitted
+/// (with monotonically increasing `elapsed_ms`), and the shared snapshot still tracks elapsed.
+#[test]
+fn progress_ticks_do_not_emit_state_changed_while_recording() {
+    let dir = tempfile::tempdir().unwrap();
+    let service = AppService::open(AppPaths::at(dir.path())).expect("open service");
+    let _handle = service
+        .start_recording(lavfi_plan("Tick test"), Some(test_source()))
+        .expect("start recording");
+    let _ = wait_until(&service, Duration::from_secs(40), |s, _| {
+        s.state == RecordingState::Recording || s.state == RecordingState::Failed
+    });
+    assert_eq!(
+        service.snapshot().state,
+        RecordingState::Recording,
+        "arming failed: {:?}",
+        service.snapshot().last_error
+    );
+    // Let the Recording transition event land, then discard everything queued so far.
+    std::thread::sleep(Duration::from_millis(150));
+    let mut stale = Vec::new();
+    service.events().try_drain(&mut stale);
+
+    // No commands for ~4 progress periods: only RecordingProgress may arrive.
+    let started = Instant::now();
+    let mut events = Vec::new();
+    let mut chunk = Vec::new();
+    while started.elapsed() < Duration::from_millis(1100) {
+        chunk.clear();
+        let _ = service
+            .events()
+            .wait_timeout(&mut chunk, Duration::from_millis(50));
+        events.append(&mut chunk);
+    }
+    let progress: Vec<u64> = events
+        .iter()
+        .filter_map(|event| match event {
+            AppEvent::RecordingProgress(p) => Some(p.elapsed_ms),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        progress.len() >= 2,
+        "expected periodic RecordingProgress ticks, got {events:?}"
+    );
+    assert!(
+        progress.windows(2).all(|pair| pair[1] >= pair[0]),
+        "progress elapsed_ms must be monotonic: {progress:?}"
+    );
+    let last = *progress.last().unwrap();
+    assert!(
+        service.snapshot().elapsed_ms >= last,
+        "shared snapshot elapsed_ms ({}) must track the latest tick ({last})",
+        service.snapshot().elapsed_ms
+    );
+    assert!(
+        !events
+            .iter()
+            .any(|event| matches!(event, AppEvent::StateChanged(_))),
+        "progress ticks must not emit full StateChanged snapshots: {events:?}"
+    );
+
+    service.stop_recording().expect("stop");
+    let _ = wait_until(&service, Duration::from_secs(40), |s, events| {
+        has_finalized(events).is_some() || s.state == RecordingState::Failed
+    });
+    assert_ne!(
+        service.snapshot().state,
+        RecordingState::Failed,
+        "finalize failed: {:?}",
+        service.snapshot().last_error
+    );
+}

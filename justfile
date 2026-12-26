@@ -53,9 +53,10 @@ deny:
 # Full local gate: formatting, clippy, architecture, tests, doctests.
 verify: fmt-check clippy arch test test-doc
 
-# Build the release binary of the Rune UI app.
+# Build the release binary of the Rune UI app (lean Rune features, no devtools/tooling; debug and
+# test builds keep the `tooling` default feature for --scene/--snap/--tree and the headless tests).
 build:
-    cargo build --release -p rustycorder
+    cargo build --release -p rustycorder --no-default-features
 
 # Run the Rune UI app (debug).
 ui:

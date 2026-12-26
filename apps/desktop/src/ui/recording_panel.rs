@@ -65,7 +65,7 @@ fn stop_button(t: &Palette) -> El {
         .fill(t.signal)
         .hover(t.ink.alpha(0.14))
         .cursor(Cursor::Pointer)
-        .focus_ring(2.0, 2.0, t.focus)
+        .focus_ring(2.0, 2.0, t.focus_ring)
         .press_on_return()
         .on_press(|s: &mut AppState, tx: &mut Tx| s.stop(tx))
         .child(el().size(9.0, 9.0).radius(2.0).fill(t.ink))

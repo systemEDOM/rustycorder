@@ -32,5 +32,15 @@ All notable changes to Rustycorder are documented in this file. The format follo
   keep segments, trim/split/remove/reset, undo/redo, crop/camera/audio inspector, frame preview, export
   busy/success strip); in-window freeze region picker for region screenshots and region recording;
   screenshot clipboard copy; system-audio toggle (Home + Settings); exports repository.
+- **Alpha 3:** "Navy & Azure" brand identity (`branding/` kit: original capture-loop mark, navy-squircle
+  app icon PNG/ICO, lockups, brand guide, tokens, generator); always-navy sidebar with the mark,
+  `Rustycorder by OmSoft`, `omsoft.com.mx` link and `RustyTerm family`; OS-following Noche/Día content themes
+  (`Palette::new(cx.system_dark())`); Montserrat 400–700 replaces Inter, JetBrains Mono trimmed to 500/700;
+  `set_app_icon` window/taskbar icon + `build.rs` `.rsrc` exe icon + installer `SetupIconFile`; lean Rune
+  feature set with `tooling`/devtools only in debug/test builds (`--no-default-features` release); release
+  `opt-level = "s"`; GPU-first boot (`CpuFirst::Off`, no `cpu-boot`); supervisor blocks on `recv()` when
+  idle (20 wakeups/s → 0) and recording ticks stop cloning snapshots; zero-copy region crop from borrowed
+  RGBA; `scripts/bench-ui.ps1` benchmark harness; exe **46.05 → 27.49 MiB (−40.3 %)**; `dist/` rebuilt
+  (27.5 MiB exe, 182.4 MiB ZIP, 125.0 MiB installer).
 
 [Unreleased]: https://github.com/systemEDOM/rustycorder/commits/main

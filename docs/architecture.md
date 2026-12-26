@@ -291,11 +291,16 @@ Status: alpha 2 implementation (see `PLAN.md` M4 cards for evidence and the defe
 
 ## 10. UI architecture (`apps/desktop`, Rune)
 
-- **Structure:** `main.rs` (boot, `AppSpec`, fonts, icon, window subsystem attr, `--headless` bypass before
-  Rune starts), `theme.rs` (tokens → `Kit`/palette, light+dark), `state.rs` (UI state + view-model),
-  `bridge.rs` (waker, event drain, command dispatch), `scenes/` (deterministic demo fixtures for snapshots),
-  `screens/{home,library,projects,editor,settings}.rs`, `overlays/{region_picker,hud,dialogs,toasts}.rs`,
-  `ui/` (shared primitives). `tests/` or `#[cfg(test)]` headless UI tests.
+- **Structure:** `main.rs` (boot, `AppSpec`, fonts, app icon, window subsystem attr, `--headless` bypass before
+  Rune starts), `theme.rs` ("Navy & Azure" tokens → `Palette::new(cx.system_dark())` Noche/Día +
+  always-navy `Palette::sidebar()`), `state.rs` (UI state + view-model), `ui/` (shared primitives,
+  sidebar, screens, editor, region picker, import dialog), `bridge.rs`/`jobs.rs` (waker, event drain,
+  worker jobs), `editor.rs`/`editor_session.rs`/`editor_flow.rs`, `bundles.rs`, `scenes.rs`/`demo.rs`
+  (deterministic demo fixtures for snapshots), `tests.rs` headless UI tests. Brand assets (logo, icons,
+  `.ico`, guide, tokens) live in `branding/`; `build.rs` embeds the Windows icon resource into the exe and
+  the installer uses `branding/favicon.ico`. Release builds use lean Rune features
+  (`default-features = false`, no devtools) via `--no-default-features`; debug/test builds keep the
+  `tooling` feature for `--scene`, `--snap`, `--tree`, `--script`.
 - **Data flow:** UI reads `AppService` snapshots into view-models on events; commands are plain enums with no
   UI types. Demo mode (`--scene`, `--list-scenes`, `RUSTYCORDER_DEMO=1`, or any Rune tooling flag) uses
   synthetic in-memory state and never touches the real data dir.

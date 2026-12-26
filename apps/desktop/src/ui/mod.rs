@@ -3,6 +3,7 @@
 //! Every screen renders from `&AppState` and the [`Palette`]; widgets here are reused across
 //! screens and never read raw hex colours or do I/O.
 
+pub mod brand;
 pub mod editor;
 pub mod editor_inspector;
 pub mod home;
@@ -174,7 +175,7 @@ fn btn_style(kind: BtnKind, enabled: bool, t: &Palette) -> BtnStyle {
             fill: t.focus,
             border: None,
             fg: t.ink_dark,
-            hover: Some(t.ink.alpha(0.18)),
+            hover: Some(t.ink_dark.alpha(0.18)),
         },
         BtnKind::Signal => BtnStyle {
             fill: t.signal,
@@ -218,7 +219,7 @@ fn button(
         .items_center()
         .justify_center()
         .fill(style.fill)
-        .focus_ring(2.0, 2.0, t.focus)
+        .focus_ring(2.0, 2.0, t.focus_ring)
         .press_on_return()
         .child(
             text(label)
@@ -292,7 +293,7 @@ fn segment_bar(options: &[(String, &str, bool)], t: &Palette, on_pick: PickHandl
             .items_center()
             .justify_center()
             .cursor(Cursor::Pointer)
-            .focus_ring(2.0, 1.0, t.focus)
+            .focus_ring(2.0, 1.0, t.focus_ring)
             .press_on_return()
             .fill(if selected {
                 t.focus_soft
@@ -407,7 +408,7 @@ pub fn picker(
                 .child(
                     text(hint.to_string())
                         .font(ts::CAPTION_MEDIUM)
-                        .color(t.focus),
+                        .color(t.focus_text),
                 ),
         )
         .child(
@@ -425,7 +426,7 @@ pub fn picker(
                 .border(1.0, t.border)
                 .hover(t.press)
                 .cursor(Cursor::Pointer)
-                .focus_ring(2.0, 2.0, t.focus)
+                .focus_ring(2.0, 2.0, t.focus_ring)
                 .press_on_return()
                 .on_press(on_press)
                 .child(
@@ -457,13 +458,13 @@ pub fn switch(
         .fill(if on { t.focus } else { t.surface_high })
         .border(1.0, if on { t.focus } else { t.border })
         .cursor(Cursor::Pointer)
-        .focus_ring(2.0, 2.0, t.focus)
+        .focus_ring(2.0, 2.0, t.focus_ring)
         .press_on_return()
         .on_press(on_press)
         .child(
             el().size(16.0, 16.0)
                 .radius(8.0)
-                .fill(if on { t.ink } else { t.text_muted })
+                .fill(if on { t.ink_dark } else { t.text_muted })
                 .absolute(if on { 20.0 } else { 3.0 }, 3.0)
                 .motion(motion::SNAPPY),
         )

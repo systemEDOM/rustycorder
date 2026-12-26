@@ -70,7 +70,7 @@ fn monitor_line(s: &AppState, picker: &RegionPicker) -> String {
 fn top_bar(s: &AppState, picker: &RegionPicker, t: &Palette) -> El {
     let (tag, confirm_label) = intent_copy(picker.intent);
     let (accent, soft, kind) = match picker.intent {
-        RegionIntent::Screenshot => (t.focus, t.focus_soft, BtnKind::Focus),
+        RegionIntent::Screenshot => (t.focus_text, t.focus_soft, BtnKind::Focus),
         RegionIntent::Record => (t.signal, t.signal_soft, BtnKind::Signal),
     };
     let valid = picker.confirm_rect().is_some();

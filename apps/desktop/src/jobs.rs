@@ -7,7 +7,6 @@ use std::path::PathBuf;
 use std::process::Command;
 
 use rune::{ClipboardImage, Pixels};
-use rustycorder_app::library::crop_rgba;
 use rustycorder_app::{
     AppService, AssetFilter, Edl, MonitorRef, Project, ProjectFilter, Rect, ScreenImage,
     ToastLevel, capture_monitor, local_now,
@@ -200,8 +199,10 @@ pub fn spawn_region_screenshot(
     })
 }
 
-/// Crops `rect` (image pixels) out of the frozen frame held by `pixels`; the copy of the frame
-/// and the crop both happen on the worker thread, never on the UI thread.
+/// Crops `rect` (image pixels) out of the frozen frame held by `pixels`; the crop runs on the
+/// worker thread, never on the UI thread. Reads the frame through `Pixels::with_rgba` and crops
+/// straight from the borrowed `&[u8]` instead of copying the whole frame into an owned
+/// `ScreenImage` first (saves one full-frame RGBA copy per region screenshot, ~33 MB at 2560×1440).
 fn crop_frozen(
     pixels: &Pixels,
     width: u32,
@@ -211,20 +212,59 @@ fn crop_frozen(
     let invalid = || "invalid region".to_string();
     let x = u32::try_from(rect.x).map_err(|_| invalid())?;
     let y = u32::try_from(rect.y).map_err(|_| invalid())?;
-    let cropped = pixels.with_rgba(|w, h, bytes| {
-        let frame = ScreenImage {
-            width: w,
-            height: h,
-            rgba: bytes.to_vec(),
-        };
-        crop_rgba(&frame, x, y, rect.w, rect.h).map_err(|e| e.to_string())
-    });
+    let cropped =
+        pixels.with_rgba(|w, h, bytes| crop_rgba_slice(bytes, w, h, x, y, rect.w, rect.h));
     match cropped {
         Some(result) => result,
         None => Err(format!(
             "the frozen frame ({width}×{height}) is no longer available"
         )),
     }
+}
+
+/// Crops straight RGBA8 `bytes` (`width`×`height`) to `(x, y, w, h)` into a new tightly packed
+/// buffer. Validation and error strings mirror `rustycorder_app::library::crop_rgba` (same
+/// `AppError::InvalidInput` text) so the slice path is behavior-identical.
+fn crop_rgba_slice(
+    bytes: &[u8],
+    width: u32,
+    height: u32,
+    x: u32,
+    y: u32,
+    w: u32,
+    h: u32,
+) -> Result<ScreenImage, String> {
+    if w == 0 || h == 0 || w > 32768 || h > 32768 {
+        return Err(format!("invalid input: invalid crop size {w}x{h}"));
+    }
+    let right = u64::from(x) + u64::from(w);
+    let bottom = u64::from(y) + u64::from(h);
+    if right > u64::from(width) || bottom > u64::from(height) {
+        return Err(format!(
+            "invalid input: crop {w}x{h}+{x}+{y} exceeds image {width}x{height}"
+        ));
+    }
+    let stride = usize::try_from(width)
+        .ok()
+        .and_then(|v| v.checked_mul(4))
+        .ok_or_else(|| "invalid input: image width overflow".to_string())?;
+    let expected = stride
+        .checked_mul(height as usize)
+        .ok_or_else(|| "invalid input: image size overflow".to_string())?;
+    if bytes.len() != expected {
+        return Err("invalid input: image buffer size mismatch".to_string());
+    }
+    let row_bytes = w as usize * 4;
+    let mut out = Vec::with_capacity(row_bytes * h as usize);
+    for row in y..y + h {
+        let start = row as usize * stride + x as usize * 4;
+        out.extend_from_slice(&bytes[start..start + row_bytes]);
+    }
+    Ok(ScreenImage {
+        width: w,
+        height: h,
+        rgba: out,
+    })
 }
 
 /// Soft-deletes an asset on a worker thread (`LibraryChanged` triggers the reload).
@@ -496,4 +536,73 @@ pub fn spawn_import_bundle(s: &AppState, path: PathBuf) -> bool {
             .map(|_| svc.list_projects(false).map_err(|err| err.to_string()));
         JobDone::BundleImported { result, projects }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rustycorder_app::library::crop_rgba;
+
+    fn frame(width: u32, height: u32) -> ScreenImage {
+        let mut rgba = Vec::with_capacity((width * height * 4) as usize);
+        for i in 0..(width * height) {
+            rgba.extend_from_slice(&[
+                (i % 251) as u8,
+                ((i * 3) % 253) as u8,
+                ((i * 7) % 255) as u8,
+                255,
+            ]);
+        }
+        ScreenImage {
+            width,
+            height,
+            rgba,
+        }
+    }
+
+    #[test]
+    fn crop_from_slice_matches_library_crop_for_valid_and_invalid_rects() {
+        let image = frame(13, 7);
+        for (x, y, w, h) in [
+            (0, 0, 13, 7),
+            (1, 1, 5, 3),
+            (12, 6, 1, 1),
+            (3, 4, 10, 3),
+            (0, 0, 2, 7),
+        ] {
+            let expected = crop_rgba(&image, x, y, w, h).expect("library crop");
+            let actual = crop_rgba_slice(&image.rgba, image.width, image.height, x, y, w, h)
+                .expect("slice crop");
+            assert_eq!((actual.width, actual.height), (w, h));
+            assert_eq!(
+                actual.rgba, expected.rgba,
+                "pixels differ for {w}x{h}+{x}+{y}"
+            );
+        }
+        for (x, y, w, h) in [
+            (0, 0, 0, 2),
+            (0, 0, 2, 0),
+            (0, 0, 40_000, 1),
+            (8, 0, 6, 1),
+            (0, 5, 1, 3),
+        ] {
+            let expected = crop_rgba(&image, x, y, w, h)
+                .expect_err("library rejects")
+                .to_string();
+            let actual = crop_rgba_slice(&image.rgba, image.width, image.height, x, y, w, h)
+                .expect_err("slice path rejects");
+            assert_eq!(actual, expected, "error differs for {w}x{h}+{x}+{y}");
+        }
+        let short = ScreenImage {
+            width: 13,
+            height: 7,
+            rgba: vec![0; 10],
+        };
+        let expected = crop_rgba(&short, 0, 0, 1, 1)
+            .expect_err("library rejects")
+            .to_string();
+        let actual =
+            crop_rgba_slice(&short.rgba, 13, 7, 0, 0, 1, 1).expect_err("slice path rejects");
+        assert_eq!(actual, expected);
+    }
 }

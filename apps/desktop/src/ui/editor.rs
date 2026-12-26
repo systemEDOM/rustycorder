@@ -188,7 +188,7 @@ fn subbar(ed: &EditorSession, t: &Palette) -> El {
     let (dot, ink) = match save {
         SaveState::Clean | SaveState::Saved => (t.success, t.text),
         SaveState::Dirty => (t.warning, t.warning),
-        SaveState::Saving => (t.focus, t.focus),
+        SaveState::Saving => (t.focus, t.focus_text),
         SaveState::Conflict => (t.danger, t.danger),
     };
     let chip = row()
@@ -250,6 +250,7 @@ fn stage(ed: &EditorSession, sw: f32, sh: f32, t: &Palette) -> El {
         ));
     }
     if let Some(overlay) = ed.camera_overlay().filter(|overlay| overlay.visible) {
+        // The CAM chip uses the record-red fill + its ink so it stays readable over any frame.
         frame = frame.child(
             guide(
                 "ed-guide-camera",
@@ -261,7 +262,13 @@ fn stage(ed: &EditorSession, sw: f32, sh: f32, t: &Palette) -> El {
                 t.signal_soft,
             )
             .center()
-            .child(text("CAM").font(ts::MONO_BADGE).color(t.ink)),
+            .child(
+                el().px(5.0)
+                    .py(1.0)
+                    .radius(4.0)
+                    .fill(t.signal)
+                    .child(text("CAM").font(ts::MONO_BADGE).color(t.ink)),
+            ),
         );
     }
     if ed.preview_loading {
@@ -442,7 +449,7 @@ fn timeline(ed: &EditorSession, left_w: f32, t: &Palette) -> El {
         .fill(t.surface)
         .border(1.0, t.border)
         .cursor(Cursor::Pointer)
-        .focus_ring(2.0, 2.0, t.focus)
+        .focus_ring(2.0, 2.0, t.focus_ring)
         .on_drag(|s: &mut AppState, drag: &mut Drag, _tx: &mut Tx| {
             s.editor_timeline_drag(drag.phase, drag.x, drag.w);
         });

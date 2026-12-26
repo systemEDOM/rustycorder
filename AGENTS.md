@@ -6,7 +6,7 @@ Rustycorder is a local-first, open-source screen recorder, screenshot tool and l
 1. `PLAN.md` — active task board, status, acceptance criteria and evidence (single operational board).
 2. `docs/architecture.md` — crate boundaries, threads, recorder pipeline, UI boundary.
 3. `docs/data-formats.md` — SQLite schema, EDL, bundle format, import rules.
-4. `docs/ux-spec.md` — flows, shortcuts, screens, states, tokens.
+4. `docs/ux-spec.md` — flows, shortcuts, screens, states, tokens; `branding/brand-guide.md` — "Navy & Azure" identity, app icon family, palette and theme mapping (`branding/tokens.json`; `apps/desktop/src/theme.rs` mirrors the tokens).
 5. `docs/performance.md`, `docs/testing.md`, `docs/security.md` — budgets, verification matrix, threat model.
 6. ADRs in `docs/adr/` (immutable; supersede with a new ADR) and any nested `AGENTS.md` in the area you touch.
 

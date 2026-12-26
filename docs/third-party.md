@@ -29,10 +29,13 @@ This file records the third-party components that ship with, or are required by,
 
 | Font | Weights bundled | License | Files |
 |---|---|---|---|
-| Inter | Rune embedded default sans (Rune dependency) | SIL Open Font License 1.1 | inside the pinned Rune crate (`docs/third-party.md` note; Rune is MIT) |
-| JetBrains Mono | Regular, Medium, Bold | SIL Open Font License 1.1 | `apps/desktop/assets/fonts/JetBrainsMono-*.ttf` + `OFL-JetBrainsMono.txt` |
+| Montserrat | Regular, Medium, SemiBold, Bold | SIL Open Font License 1.1 | `apps/desktop/assets/fonts/Montserrat-*.ttf` + `OFL-Montserrat.txt` (unmodified upstream v7.222 from the RustyTerm brand kit) |
+| JetBrains Mono | Medium, Bold | SIL Open Font License 1.1 | `apps/desktop/assets/fonts/JetBrainsMono-*.ttf` + `OFL-JetBrainsMono.txt` |
 
-The OFL license text travels with the portable ZIP and installer under `licenses/`.
+The OFL license texts travel with the portable ZIP and installer under `licenses/`. Rune's built-in Inter
+fallbacks and unused weights are not linked (Rune is built with `default-features = false` / `embedded-fonts`
+off); the brand artwork in `branding/` is original Rustycorder work (MIT OR Apache-2.0, inspired by the
+RustyTerm "Navy & Azure" family and omsoft.com.mx's deep-blue palette; no third-party trademark is included).
 
 ## UI framework
 

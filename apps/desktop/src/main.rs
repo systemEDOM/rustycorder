@@ -13,8 +13,10 @@
 //!
 //! Architecture:
 //! * `main.rs` — boot (`--headless` bypass, demo detection, `AppService::open` before Rune),
-//!   fonts, `AppSpec` (scenes, setup, poll, on_key) and the root `view`.
-//! * `theme.rs` — "Graphite & Signal" tokens, type scale, metrics and formatters.
+//!   fonts, `AppSpec` (scenes, setup, poll, on_key), GPU-first launch (`CpuFirst::Off`) and the
+//!   root `view`.
+//! * `theme.rs` — "Navy & Azure" tokens (Noche/Día themes, always-navy sidebar), type scale,
+//!   metrics and formatters.
 //! * `state.rs` — `AppState`, screens, toast stack and every local transition (no I/O).
 //! * `region.rs` — freeze-first region picker: picker state, pixel geometry and transitions.
 //! * `bridge.rs` — worker job runner, event drain, job application and toast expiry (`poll`),
@@ -44,26 +46,33 @@ mod tests;
 mod theme;
 mod ui;
 
-use rune::{AppSpec, Cx, El, Key, KeyEvent, Tx, Waker};
+use rune::{AppSpec, CpuFirst, Cx, El, Key, KeyEvent, Tx, Waker};
 use rustycorder_app::{AppPaths, AppService};
 use state::{AppState, Boot, Screen};
 use theme::Palette;
 
-/// Bundled fonts (SIL OFL 1.1): Inter (Regular/Medium/SemiBold) for UI copy and JetBrains Mono
-/// (Regular/Medium/Bold) for numbers, timers and shortcut hints. Licence files sit next to the
-/// fonts under `apps/desktop/assets/fonts/`.
+/// Bundled fonts (SIL OFL 1.1): Montserrat (Regular/Medium/SemiBold/Bold) for UI copy and the
+/// wordmark, and JetBrains Mono (Medium/Bold) for numbers, timers and shortcut hints. Licence
+/// files sit next to the fonts under `apps/desktop/assets/fonts/`.
 ///
 /// Rune replaces its built-in Inter faces whenever `fonts` is non-empty (verified in the pinned
-/// `rune-text` source), so Inter is registered here alongside JetBrains Mono; that also keeps
-/// headless snapshots independent of the host's installed fonts.
+/// `rune-text` source), so Montserrat is registered here alongside JetBrains Mono; that also
+/// keeps headless snapshots independent of the host's installed fonts. Rune resolves the
+/// typographic family (name ID 16), so the four Montserrat files register as one family. Only
+/// the weights the type scale uses are bundled (no ExtraBold 800, no JetBrains Mono 400).
 pub const FONTS: &[&[u8]] = &[
-    include_bytes!("../assets/fonts/Inter-Regular.ttf"),
-    include_bytes!("../assets/fonts/Inter-Medium.ttf"),
-    include_bytes!("../assets/fonts/Inter-SemiBold.ttf"),
-    include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf"),
+    include_bytes!("../assets/fonts/Montserrat-Regular.ttf"),
+    include_bytes!("../assets/fonts/Montserrat-Medium.ttf"),
+    include_bytes!("../assets/fonts/Montserrat-SemiBold.ttf"),
+    include_bytes!("../assets/fonts/Montserrat-Bold.ttf"),
     include_bytes!("../assets/fonts/JetBrainsMono-Medium.ttf"),
     include_bytes!("../assets/fonts/JetBrainsMono-Bold.ttf"),
 ];
+
+/// Rustycorder app icon (PNG, 256×256, navy squircle + capture loop + azure record dot):
+/// artwork generated from `branding/tools/generate_brand.py` and installed as the window and
+/// taskbar icon with `rune::set_app_icon` before the app starts. Headless tooling ignores it.
+pub const ICON_PNG: &[u8] = include_bytes!("../assets/icon-256.png");
 
 /// Stateless initial state for Rune tooling runs and headless tests (demo Home, no service).
 fn init() -> AppState {
@@ -160,9 +169,11 @@ fn on_key(s: &mut AppState, ev: &KeyEvent, tx: &mut Tx) -> bool {
 }
 
 /// Root view: sidebar + active screen (or the full-window region picker) + toast overlay,
-/// rendered from `AppState`.
+/// rendered from `AppState`. The content follows the OS light/dark setting ("Día"/"Noche");
+/// the sidebar rail stays brand navy in both themes (`Palette::sidebar`).
 fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
-    ui::root(s, cx, &Palette::dark())
+    let theme = Palette::new(cx.system_dark());
+    ui::root(s, cx, &theme)
 }
 
 /// App specification shared by the live binary, Rune headless tooling and tests.
@@ -223,10 +234,19 @@ fn main() {
     if raw.first().map(String::as_str) == Some("--headless") {
         std::process::exit(rustycorder_app::cli::run(&raw[1..]));
     }
+    // Window/taskbar icon: the brand navy squircle with the capture loop (ignored by headless
+    // tooling runs, which never open a window).
+    let _ = rune::set_app_icon(ICON_PNG);
     let boot = if demo_requested(&raw) {
         Boot::Demo
     } else {
         boot_live()
     };
-    spec().with_init(move || AppState::boot(boot)).run();
+    // GPU-first boot: release builds omit Rune's CPU-first boot painter (`cpu-boot` is not in the
+    // lean feature set), and `CpuFirst::Off` states that explicitly so the window opens directly
+    // on the GPU instead of painting a software startup frame (RUNE_CPU_FIRST still overrides it).
+    spec()
+        .with_init(move || AppState::boot(boot))
+        .cpu_first(CpuFirst::Off)
+        .run();
 }

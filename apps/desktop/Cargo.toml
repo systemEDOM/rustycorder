@@ -14,7 +14,18 @@ rustycorder-core = { workspace = true }
 rustycorder-app = { workspace = true }
 # Rune is pinned to a reviewed development revision (ADR-0002, ADR-0005).
 # Read the pinned checkout before coding against it.
-rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", features = ["native-file-dialog"] }
+# Lean feature set (Rune's defaults pull in media/video/audio, embedded fonts, spellcheck, web and
+# devtools/snapshot stacks the app never uses): file dialogs, text editing, accessibility,
+# PNG/icon + clipboard decoding, OpenType/AAT shaping with autohint + TrueType hinting (snapshot
+# parity) and the virtualized library list. `devtools` is re-added only through the app's `tooling`
+# feature (default: debug builds and tests); release builds pass `--no-default-features`.
+rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false, features = ["native-file-dialog", "text-edit", "accessibility", "png", "aat", "autohint", "tt-hinting", "virtual-list"] }
+
+[features]
+default = ["tooling"]
+# Rune's agent tooling / devtools stack (`--scene`, `--snap`, `--tree`, `--script`, headless
+# runtime). Needed by the headless UI tests and snapshot evidence; omitted from release builds.
+tooling = ["rune/devtools"]
 
 [lints]
 workspace = true

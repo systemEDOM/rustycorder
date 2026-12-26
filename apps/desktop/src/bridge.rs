@@ -219,7 +219,12 @@ fn apply_event(s: &mut AppState, event: AppEvent, tx: &mut Tx) {
             }
             s.snapshot = snapshot;
         }
-        AppEvent::RecordingProgress(progress) => s.progress = Some(progress),
+        AppEvent::RecordingProgress(progress) => {
+            // The recording timer reads `snapshot.elapsed_ms`; progress events advance it locally
+            // so the supervisor no longer emits a full-snapshot `StateChanged` on every tick.
+            s.snapshot.elapsed_ms = progress.elapsed_ms;
+            s.progress = Some(progress);
+        }
         AppEvent::RecordingFinalized { path, .. } => {
             // The supervisor already emits the "Recording saved: …" toast; Home only records
             // the file name for the "Last saved" strip.

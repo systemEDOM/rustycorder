@@ -57,7 +57,8 @@ impl RecordingSnapshot {
     }
 }
 
-/// Throttled live progress from the active FFmpeg segment (≤ 4 Hz).
+/// Throttled live progress from the active FFmpeg segment (≤ 4 Hz), including the accumulated
+/// `elapsed_ms` (excludes paused time) that drives the UI recording timer.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RecordingProgress {
     pub elapsed_ms: u64,
@@ -80,9 +81,11 @@ pub enum ToastLevel {
 /// Events delivered from workers to the UI.
 #[derive(Debug, Clone, PartialEq)]
 pub enum AppEvent {
-    /// Recording state changed or the elapsed time ticked (coalesced: latest wins).
+    /// Recording state changed (coalesced: latest wins). Elapsed-time ticks are not sent as
+    /// snapshots; they travel in [`AppEvent::RecordingProgress`].
     StateChanged(RecordingSnapshot),
-    /// Progress sample from the encoder (coalesced: latest wins).
+    /// Progress sample from the encoder (coalesced: latest wins); carries `elapsed_ms` for the
+    /// UI timer, so periodic ticks never clone a full snapshot.
     RecordingProgress(RecordingProgress),
     /// Final MP4 exists and the library row was written.
     RecordingFinalized { asset_id: String, path: PathBuf },

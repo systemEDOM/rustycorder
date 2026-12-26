@@ -108,7 +108,7 @@ fn system_audio_chip(on: bool, t: &Palette) -> El {
         .child(
             el().size(14.0, 14.0)
                 .radius(7.0)
-                .fill(if on { t.ink } else { t.text_muted })
+                .fill(if on { t.ink_dark } else { t.text_muted })
                 .absolute(if on { 17.0 } else { 3.0 }, 3.0)
                 .motion(motion::SNAPPY),
         );
@@ -123,7 +123,7 @@ fn system_audio_chip(on: bool, t: &Palette) -> El {
                 .gap(8.0)
                 .child(text("System audio").font(ts::LABEL).color(t.text_muted))
                 .child(text(state).font(ts::CAPTION_MEDIUM).color(if on {
-                    t.focus
+                    t.focus_text
                 } else {
                     t.text_muted
                 })),
@@ -145,7 +145,7 @@ fn system_audio_chip(on: bool, t: &Palette) -> El {
                 .border(1.0, if on { t.focus_line } else { t.border })
                 .hover(t.press)
                 .cursor(Cursor::Pointer)
-                .focus_ring(2.0, 2.0, t.focus)
+                .focus_ring(2.0, 2.0, t.focus_ring)
                 .press_on_return()
                 .on_press(|s: &mut AppState, tx: &mut Tx| {
                     let next = !s.defaults.system_audio;

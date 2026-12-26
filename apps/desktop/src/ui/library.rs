@@ -212,10 +212,10 @@ fn search_box(s: &AppState, t: &Palette) -> El {
                 .radius(4.0)
                 .cursor(Cursor::Pointer)
                 .hover(t.hover)
-                .focus_ring(2.0, 1.0, t.focus)
+                .focus_ring(2.0, 1.0, t.focus_ring)
                 .press_on_return()
                 .on_press(|s: &mut AppState, _tx: &mut Tx| s.clear_search())
-                .child(text("Clear").font(ts::CAPTION_MEDIUM).color(t.focus)),
+                .child(text("Clear").font(ts::CAPTION_MEDIUM).color(t.focus_text)),
         );
     }
     box_row
@@ -288,7 +288,7 @@ fn meta_line(asset: &Asset) -> String {
 fn asset_row(t: &Palette, asset: &Asset) -> El {
     let (kind_label, kind_fg, kind_bg) = match asset.kind {
         AssetKind::Recording => ("RECORDING", t.signal, t.signal_soft),
-        AssetKind::Screenshot => ("SCREENSHOT", t.focus, t.focus_soft),
+        AssetKind::Screenshot => ("SCREENSHOT", t.focus_text, t.focus_soft),
     };
     let reveal_id = asset.id.clone();
     let delete_id = asset.id.clone();

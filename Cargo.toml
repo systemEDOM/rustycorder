@@ -56,6 +56,9 @@ all = { level = "warn", priority = -1 }
 [profile.release]
 # Thin LTO + 16 codegen units keeps release builds practical on a workstation
 # (Rune is a large workspace) while retaining cross-crate inlining.
+# A/B size tuning for the final release link (owner request): optimize for size; wall time and
+# the size/startup/nav outcome are recorded by the orchestrator in PLAN.md / docs/benchmarks.md.
+opt-level = "s"
 lto = "thin"
 codegen-units = 16
 strip = true

@@ -3,7 +3,8 @@
 //! Each test drives the real `AppSpec` through `App::headless_runtime` starting from a named
 //! demo scene, clicks real controls by key and asserts on `AppState` plus the accessibility tree.
 
-use rune::{App, Env, Key, KeyEvent, Mods, Phase, Runtime, TextEdit};
+use rune::rune_json::Value;
+use rune::{App, Color, Env, Key, KeyEvent, Mods, Phase, Runtime, TextEdit};
 use rustycorder_app::{
     AppError, AssetKind, EdlSource, EncoderPreference, ImportDisposition, ImportPlan, ImportReport,
     MicChoice, NormRect, OverlayKind, PlannedAsset, PlannedProject, Quality, RecordingState, Rect,
@@ -29,6 +30,8 @@ use crate::region::{
 };
 use crate::spec;
 use crate::state::{AppState, KindFilter, Screen};
+use crate::theme::{Palette, SidebarPalette};
+use crate::ui::sidebar::{OMSOFT_LABEL, OMSOFT_URL};
 
 /// One frame step (~60 Hz) used as the virtual clock delta between actions.
 const DT: f64 = 1.0 / 60.0;
@@ -2426,4 +2429,501 @@ fn pure_editor_session_undo_cap_and_save_state() {
     assert_eq!(ed.edl.volume.system, 0.0);
     assert!(!ed.set_volume(true, f64::NAN, 0));
     assert_eq!(ed.edl.volume.system, 0.0);
+}
+
+// ----- Branding, themes and icon (Navy & Azure, Noche/Día) ----------------------------------
+
+/// Headless runtime for a named demo scene with a chosen system appearance (true = OS dark,
+/// the same switch Rune's `--theme dark|light` tooling flag flips through `Env::system_dark`).
+fn scene_theme(name: &str, system_dark: bool, size: (f32, f32)) -> Runtime<AppState> {
+    let state = demo::scene_state(name).expect("known demo scene");
+    let mut rt = App::new(spec()).with_state(state).headless_runtime(
+        size,
+        Env {
+            system_dark,
+            scale: 1.0,
+        },
+    );
+    rt.frame(0.0);
+    rt
+}
+
+/// Exact colour identity including alpha (raw bits, so two palettes compare field by field).
+fn color_key(c: Color) -> (u32, u32, u32, u32) {
+    (c.r.to_bits(), c.g.to_bits(), c.b.to_bits(), c.a.to_bits())
+}
+
+/// Fill colour of the presented element keyed `key` on the last frame.
+fn element_fill(rt: &Runtime<AppState>, key: &str) -> Option<Color> {
+    rt.elements()
+        .into_iter()
+        .find(|el| el.key.as_deref() == Some(key) && !el.exiting)
+        .map(|el| el.fill)
+}
+
+/// Finds a node by key in Rune's accessibility JSON (`Runtime::accessibility_json`).
+fn a11y_find<'a>(v: &'a Value, key: &str) -> Option<&'a Value> {
+    if v["key"] == key {
+        return Some(v);
+    }
+    v["children"]
+        .as_array()?
+        .iter()
+        .find_map(|child| a11y_find(child, key))
+}
+
+fn a11y_role_is(json: &Value, key: &str, role: &str) -> bool {
+    a11y_find(json, key).is_some_and(|node| node["role"] == role)
+}
+
+/// Bounds `[x, y, w, h]` (window points, rounded to 0.1) of an accessibility node.
+fn a11y_bounds(node: &Value) -> [f64; 4] {
+    let b = node["bounds"].as_array().expect("a11y bounds array");
+    assert_eq!(b.len(), 4, "bounds holds x, y, width and height");
+    [
+        b[0].as_f64().expect("x"),
+        b[1].as_f64().expect("y"),
+        b[2].as_f64().expect("w"),
+        b[3].as_f64().expect("h"),
+    ]
+}
+
+/// Every token of a palette in declaration order, for whole-palette equality assertions.
+fn palette_keys(p: &Palette) -> Vec<(u32, u32, u32, u32)> {
+    vec![
+        color_key(p.bg),
+        color_key(p.surface),
+        color_key(p.surface_high),
+        color_key(p.border),
+        color_key(p.text),
+        color_key(p.text_muted),
+        color_key(p.signal),
+        color_key(p.focus),
+        color_key(p.focus_text),
+        color_key(p.focus_ring),
+        color_key(p.accent),
+        color_key(p.success),
+        color_key(p.warning),
+        color_key(p.danger),
+        color_key(p.ink),
+        color_key(p.ink_dark),
+        color_key(p.border_soft),
+        color_key(p.hover),
+        color_key(p.press),
+        color_key(p.signal_soft),
+        color_key(p.signal_line),
+        color_key(p.focus_soft),
+        color_key(p.focus_line),
+        color_key(p.focus_select),
+        color_key(p.warning_soft),
+        color_key(p.warning_line),
+        color_key(p.success_soft),
+        color_key(p.success_line),
+        color_key(p.danger_soft),
+        color_key(p.danger_line),
+        color_key(p.shadow),
+        color_key(p.scrim),
+        color_key(p.scrim_soft),
+    ]
+}
+
+/// WCAG 2.x relative luminance of a Rune colour (its fields are linear sRGB components).
+fn rel_lum(c: Color) -> f64 {
+    (0.2126 * f64::from(c.r) + 0.7152 * f64::from(c.g) + 0.0722 * f64::from(c.b)).max(0.0)
+}
+
+/// WCAG contrast ratio between two opaque colours.
+fn contrast(a: Color, b: Color) -> f64 {
+    let (la, lb) = (rel_lum(a), rel_lum(b));
+    (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
+}
+
+/// Composites translucent `fg` over opaque `bg` in sRGB-encoded space (Rune's default blend).
+fn over(fg: Color, bg: Color) -> Color {
+    let a = f64::from(fg.a.clamp(0.0, 1.0));
+    let enc = |v: f32| -> f64 {
+        let v = f64::from(v.clamp(0.0, 1.0));
+        if v <= 0.0031308 {
+            12.92 * v
+        } else {
+            1.055 * v.powf(1.0 / 2.4) - 0.055
+        }
+    };
+    let dec = |v: f64| -> f32 {
+        let v = v.clamp(0.0, 1.0);
+        (if v <= 0.04045 {
+            v / 12.92
+        } else {
+            ((v + 0.055) / 1.055).powf(2.4)
+        }) as f32
+    };
+    let mix = |f: f32, b: f32| dec(enc(f) * a + enc(b) * (1.0 - a));
+    Color {
+        r: mix(fg.r, bg.r),
+        g: mix(fg.g, bg.g),
+        b: mix(fg.b, bg.b),
+        a: 1.0,
+    }
+}
+
+#[test]
+fn theme_follows_system_light_and_dark() {
+    // Palette resolution: Noche vs Día differ on content surfaces and accents…
+    let dark = Palette::new(true);
+    let light = Palette::new(false);
+    for (label, d, l) in [
+        ("bg", dark.bg, light.bg),
+        ("surface", dark.surface, light.surface),
+        ("surface_high", dark.surface_high, light.surface_high),
+        ("text", dark.text, light.text),
+        ("text_muted", dark.text_muted, light.text_muted),
+        ("signal", dark.signal, light.signal),
+        ("focus", dark.focus, light.focus),
+        ("focus_ring", dark.focus_ring, light.focus_ring),
+    ] {
+        assert_ne!(color_key(d), color_key(l), "{label} differs per theme");
+    }
+    assert!(
+        rel_lum(dark.bg) < rel_lum(light.bg),
+        "Noche is the dark theme, Día the light one"
+    );
+    // …and the convenience constructors resolve the same tokens.
+    assert_eq!(
+        palette_keys(&Palette::dark()),
+        palette_keys(&Palette::new(true))
+    );
+    assert_eq!(
+        palette_keys(&Palette::light()),
+        palette_keys(&Palette::new(false))
+    );
+    // The rail is brand navy #003473 and token-identical in both themes.
+    let rail_navy = color_key(Color::srgb_u8(0x00, 0x34, 0x73));
+    assert_eq!(color_key(dark.sidebar().bg), rail_navy);
+    assert_eq!(color_key(light.sidebar().bg), rail_navy);
+    assert_eq!(
+        palette_keys(&dark.sidebar()),
+        palette_keys(&light.sidebar()),
+        "sidebar tokens never change with the OS theme"
+    );
+
+    // The rendered app follows Env::system_dark (what Cx::system_dark() reports from the OS,
+    // and what Rune's headless --theme light|dark flag sets).
+    let dark_rt = scene_theme("home", true, (1120.0, 720.0));
+    let light_rt = scene_theme("home", false, (1120.0, 720.0));
+    // Content surfaces follow the theme: root, page and cards resolve the Noche/Día tokens.
+    assert_eq!(
+        element_fill(&dark_rt, "app-root").map(color_key),
+        Some(color_key(dark.bg)),
+        "Noche root uses the dark canvas"
+    );
+    assert_eq!(
+        element_fill(&light_rt, "app-root").map(color_key),
+        Some(color_key(light.bg)),
+        "Día root uses the light canvas"
+    );
+    assert_eq!(
+        element_fill(&dark_rt, "record-primary").map(color_key),
+        Some(color_key(dark.surface)),
+        "Noche card surface"
+    );
+    assert_eq!(
+        element_fill(&light_rt, "record-primary").map(color_key),
+        Some(color_key(light.surface)),
+        "Día card surface is white"
+    );
+    assert_eq!(
+        element_fill(&dark_rt, "screen-home").map(color_key),
+        Some(color_key(dark.bg))
+    );
+    assert_eq!(
+        element_fill(&light_rt, "screen-home").map(color_key),
+        Some(color_key(light.bg))
+    );
+    // The sidebar rail is brand navy #003473 and keeps the same selected-row tokens in both.
+    let rail_navy = color_key(Color::srgb_u8(0x00, 0x34, 0x73));
+    let rail_wash = color_key(dark.sidebar().focus_soft);
+    assert_eq!(rail_wash, color_key(light.sidebar().focus_soft));
+    for (rt, label) in [(&dark_rt, "Noche"), (&light_rt, "Día")] {
+        assert_eq!(
+            element_fill(rt, "sidebar").map(color_key),
+            Some(rail_navy),
+            "{label}: sidebar rail is brand navy"
+        );
+        assert_eq!(
+            element_fill(rt, "nav-home").map(color_key),
+            Some(rail_wash),
+            "{label}: selected rail row uses the azure wash"
+        );
+    }
+    // Accessibility trees still expose the same controls in both themes.
+    let dark_json = dark_rt.accessibility_json();
+    let light_json = light_rt.accessibility_json();
+    assert!(a11y_role_is(&dark_json, "nav-home", "button"), "dark nav");
+    assert!(a11y_role_is(&light_json, "nav-home", "button"), "light nav");
+    assert!(light_rt.find("nav-home").is_some() && dark_rt.find("nav-home").is_some());
+    assert!(light_rt.find("brand-mark").is_some() && dark_rt.find("brand-mark").is_some());
+}
+
+#[test]
+fn sidebar_brand_and_omsoft_credit_present() {
+    for (system_dark, label) in [(true, "Noche"), (false, "Día")] {
+        let mut rt = scene_theme("home", system_dark, (1120.0, 720.0));
+        assert!(rt.find("sidebar").is_some(), "{label}: sidebar");
+        assert!(rt.find("brand").is_some(), "{label}: brand header");
+        assert!(rt.find("brand-mark").is_some(), "{label}: vector mark");
+        assert!(rt.find("brand-line").is_some(), "{label}: brand line");
+        assert!(rt.find("brand-wordmark").is_some(), "{label}: wordmark");
+        assert!(
+            rt.find("brand-by").is_some(),
+            "{label}: by OmSoft credit beside the wordmark"
+        );
+        assert!(
+            rt.find("brand-credit").is_some(),
+            "{label}: footer credit block"
+        );
+        assert!(rt.find("omsoft-link").is_some(), "{label}: omsoft link");
+        assert!(
+            rt.find("brand-family").is_some(),
+            "{label}: RustyTerm family line"
+        );
+        let tree = tree_text(&rt);
+        assert!(
+            tree.contains("Rustycorder mark"),
+            "{label}: mark has an accessible name"
+        );
+        assert!(
+            tree.contains("Rustycorder"),
+            "{label}: wordmark text in the tree"
+        );
+        assert!(
+            tree.contains("by OmSoft"),
+            "{label}: by OmSoft credit text in the header"
+        );
+        assert!(
+            tree.contains(OMSOFT_LABEL),
+            "{label}: omsoft.com.mx link text in the footer"
+        );
+        assert!(
+            tree.contains("RustyTerm family"),
+            "{label}: family microcopy"
+        );
+        let json = rt.accessibility_json();
+        let sidebar = a11y_find(&json, "sidebar").expect("sidebar landmark");
+        assert_eq!(
+            sidebar["role"], "complementary",
+            "{label}: rail landmark role"
+        );
+        assert_eq!(sidebar["name"], "Sidebar", "{label}: rail landmark name");
+        let mark = a11y_find(&json, "brand-mark").expect("brand mark node");
+        assert_eq!(mark["role"], "image", "{label}: mark is an image");
+        assert_eq!(mark["name"], "Rustycorder mark", "{label}: mark name");
+        let wordmark = a11y_find(&json, "brand-wordmark").expect("wordmark node");
+        assert_eq!(
+            wordmark["name"], "Rustycorder",
+            "{label}: wordmark a11y name"
+        );
+        let by = a11y_find(&json, "brand-by").expect("by OmSoft node");
+        assert_eq!(by["role"], "label", "{label}: brand credit is a label");
+        assert_eq!(by["name"], "by OmSoft", "{label}: brand credit name");
+        // Owner rule: "by OmSoft" sits right beside the wordmark on the same row, never as a
+        // separate footer or subline. Single-line text boxes put their baseline at y + 0.8 h.
+        let [wx, wy, ww, wh] = a11y_bounds(wordmark);
+        let [bx, by_y, bw, bh] = a11y_bounds(by);
+        let word_baseline = wy + wh * 0.8;
+        let credit_baseline = by_y + bh * 0.8;
+        assert!(
+            (word_baseline - credit_baseline).abs() <= 1.0,
+            "{label}: credit shares the wordmark baseline ({word_baseline:.1} vs {credit_baseline:.1})"
+        );
+        assert!(
+            by_y >= wy && by_y + bh <= wy + wh,
+            "{label}: credit sits inside the wordmark's row"
+        );
+        let credit_gap = bx - (wx + ww);
+        assert!(
+            (0.0..=8.0).contains(&credit_gap),
+            "{label}: credit follows the wordmark with a small gap ({credit_gap:.1})"
+        );
+        let [sx, _, sw, _] = a11y_bounds(sidebar);
+        assert!(
+            bx + bw <= sx + sw - 8.0,
+            "{label}: credit fits inside the rail without clipping (ends {:.1}, rail right {:.1})",
+            bx + bw,
+            sx + sw
+        );
+        let link = a11y_find(&json, "omsoft-link").expect("footer link node");
+        assert_eq!(
+            link["role"], "link",
+            "{label}: footer omsoft.com.mx entry is an accessible link"
+        );
+        assert!(
+            link["name"]
+                .as_str()
+                .is_some_and(|n| n.contains("omsoft.com.mx")),
+            "{label}: footer link name names the site"
+        );
+        let family = a11y_find(&json, "brand-family").expect("family line node");
+        assert!(
+            family["name"]
+                .as_str()
+                .is_some_and(|n| n.contains("RustyTerm family")),
+            "{label}: family microcopy is readable"
+        );
+        // The footer link points at the omsoft.com.mx site.
+        assert_eq!(OMSOFT_URL, "https://omsoft.com.mx");
+        // Clicking the footer link in headless mode queues the URL without navigating the app.
+        let screen_before = rt.state.screen;
+        rt.click("omsoft-link");
+        rt.frame(DT);
+        assert_eq!(
+            rt.state.screen, screen_before,
+            "{label}: link never navigates the app"
+        );
+        assert!(rt.find("omsoft-link").is_some());
+    }
+}
+
+#[test]
+fn palette_contrast_meets_aa_both_themes() {
+    for dark in [true, false] {
+        let t = Palette::new(dark);
+        let name = if dark { "Noche" } else { "Día" };
+        // Body text on every content surface.
+        for (label, fg) in [("text", t.text), ("text_muted", t.text_muted)] {
+            for (sname, surface) in [
+                ("bg", t.bg),
+                ("surface", t.surface),
+                ("surface_high", t.surface_high),
+            ] {
+                let ratio = contrast(fg, surface);
+                assert!(ratio >= 4.5, "{name}: {label} on {sname} is {ratio:.2}:1");
+            }
+        }
+        // Ink on the accent and record fills (primary and record buttons).
+        let ratio = contrast(t.ink_dark, t.focus);
+        assert!(ratio >= 4.5, "{name}: ink on accent fill is {ratio:.2}:1");
+        let ratio = contrast(t.ink, t.signal);
+        assert!(ratio >= 4.5, "{name}: ink on record red is {ratio:.2}:1");
+        // Accent words and status text on surfaces and on their own soft fills (badges, chips).
+        for (label, fg, soft) in [
+            ("focus_text", t.focus_text, t.focus_soft),
+            ("signal", t.signal, t.signal_soft),
+            ("success", t.success, t.success_soft),
+            ("warning", t.warning, t.warning_soft),
+            ("danger", t.danger, t.danger_soft),
+        ] {
+            let on_surface = contrast(fg, t.surface);
+            assert!(
+                on_surface >= 4.5,
+                "{name}: {label} on surface is {on_surface:.2}:1"
+            );
+            let on_soft = contrast(fg, over(soft, t.surface));
+            assert!(
+                on_soft >= 4.5,
+                "{name}: {label} on its soft fill is {on_soft:.2}:1"
+            );
+        }
+        let ratio = contrast(t.focus_text, t.bg);
+        assert!(ratio >= 4.5, "{name}: accent words on bg is {ratio:.2}:1");
+        // Focus rings and accent fills stand out from every surface (>= 3:1).
+        for (sname, surface) in [
+            ("bg", t.bg),
+            ("surface", t.surface),
+            ("surface_high", t.surface_high),
+        ] {
+            let ring = contrast(t.focus_ring, surface);
+            assert!(ring >= 3.0, "{name}: focus ring on {sname} is {ring:.2}:1");
+            let fill = contrast(t.focus, surface);
+            assert!(fill >= 3.0, "{name}: accent fill on {sname} is {fill:.2}:1");
+        }
+
+        // Sidebar rail (brand navy in both themes): every pair used by the rail.
+        let rail = t.sidebar();
+        assert_eq!(
+            color_key(rail.bg),
+            color_key(Color::srgb_u8(0x00, 0x34, 0x73))
+        );
+        let selected = over(rail.focus_soft, rail.bg);
+        for (label, fg, bg) in [
+            ("rail text", rail.text, rail.bg),
+            ("rail selected label", rail.text, selected),
+            ("rail muted", rail.text_muted, rail.bg),
+            ("rail selected muted", rail.text_muted, selected),
+            ("rail accent words", rail.focus_text, rail.bg),
+            ("rail selected index", rail.focus_text, selected),
+            ("rail accent ink on accent", rail.ink_dark, rail.accent),
+            ("rail focus ring", rail.focus_ring, rail.bg),
+            ("rail recording state", rail.signal, rail.press),
+            ("rail paused state", rail.warning, rail.press),
+            ("rail failed state", rail.danger, rail.press),
+            ("rail idle state", rail.text_muted, rail.press),
+            ("rail credit link", rail.focus_text, rail.bg),
+        ] {
+            let ratio = contrast(fg, bg);
+            assert!(ratio >= 4.5, "{name}: {label} is {ratio:.2}:1");
+        }
+    }
+    // The rail itself is identical in both themes…
+    assert_eq!(
+        palette_keys(&Palette::new(true).sidebar()),
+        palette_keys(&Palette::new(false).sidebar())
+    );
+    // …and the raw sidebar token set (branding/tokens.json → sidebar) meets AA on navy.
+    let sb = SidebarPalette::new();
+    let selected = over(sb.accent_soft, sb.bg);
+    for (label, fg, bg) in [
+        ("text on bg", sb.text, sb.bg),
+        ("text_soft on bg", sb.text_soft, sb.bg),
+        ("muted on bg", sb.muted, sb.bg),
+        ("faint on bg", sb.faint, sb.bg),
+        ("accent_text on bg", sb.accent_text, sb.bg),
+        ("accent_text on selected wash", sb.accent_text, selected),
+        ("muted on selected wash", sb.muted, selected),
+        ("text on selected wash", sb.text, selected),
+        ("accent_ink on accent", sb.accent_ink, sb.accent),
+        ("focus on bg", sb.focus, sb.bg),
+        ("text on press chip", sb.text, sb.press),
+        ("success_text on press chip", sb.success_text, sb.press),
+        ("warning_text on press chip", sb.warning_text, sb.press),
+        ("danger_text on press chip", sb.danger_text, sb.press),
+        ("danger (record red) on bg", sb.danger, sb.bg),
+        ("faint on input_bg", sb.faint, sb.input_bg),
+        ("muted on kbd_bg", sb.muted, sb.kbd_bg),
+    ] {
+        let ratio = contrast(fg, bg);
+        assert!(ratio >= 4.5, "sidebar {label} is {ratio:.2}:1");
+    }
+}
+
+#[test]
+fn icon_png_is_valid_256px() {
+    let png = crate::ICON_PNG;
+    assert!(
+        png.len() > 1024,
+        "app icon is embedded ({} bytes)",
+        png.len()
+    );
+    assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n", "PNG signature");
+    assert_eq!(&png[12..16], b"IHDR", "first chunk is IHDR");
+    let width = u32::from_be_bytes([png[16], png[17], png[18], png[19]]);
+    let height = u32::from_be_bytes([png[20], png[21], png[22], png[23]]);
+    assert_eq!(
+        (width, height),
+        (256, 256),
+        "rune::set_app_icon gets the 256 px icon"
+    );
+    assert_eq!(png[24], 8, "8-bit channels");
+    assert_eq!(png[25], 6, "RGBA (transparent corners)");
+
+    // Bundled fonts: Montserrat 400/500/600/700 + JetBrains Mono 500/700 only (no dead weights).
+    assert_eq!(crate::FONTS.len(), 6);
+    for (index, font) in crate::FONTS.iter().enumerate() {
+        assert!(font.len() > 200_000, "font {index} is a full TTF");
+        assert!(
+            font.starts_with(&[0x00, 0x01, 0x00, 0x00]) || &font[..4] == b"true",
+            "font {index} has a TrueType/OpenType sfnt header"
+        );
+    }
+    assert_eq!(crate::theme::FONT_SANS, "Montserrat");
+    assert_eq!(crate::theme::FONT_MONO, "JetBrains Mono");
 }

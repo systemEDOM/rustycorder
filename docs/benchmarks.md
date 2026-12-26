@@ -289,3 +289,90 @@ version + SHA-256 in `dist\ffmpeg-info.txt`; ISCC compile 128.953 s.
 - Installer smoke: silent install exit 0 (exe + `ffmpeg\` + licenses); installed `probe` → bundled ffmpeg;
   installed `shot` 1920×1080 capture 52.7 ms / total 65.1 ms; silent uninstall exit 0 → app dir, Start Menu
   folder and HKCU uninstall key removed; isolated data kept; real profile absent.
+
+## Alpha 3 — branding, system themes, lean build & runtime pass (2026-12-26)
+
+### Brand, theme and icon evidence
+- **Identity:** original "capture loop" mark (rounded loop + azure record dot) on a navy squircle; `branding/`
+  ships `icon-{16,32,64,128,256,512}.png`, multi-size `favicon.ico`, `logo-{mark,mark-dark,mark-mono}.svg`,
+  `logo-{primary,dark,lockup}.png`, SVG lockups/wordmarks, `brand-guide.md`, `tokens.json` and deterministic
+  `branding/tools/generate_brand.py` (Python + Pillow). Fonts: Montserrat 400/500/600/700 (from RustyTerm
+  brand kit) + JetBrains Mono 500/700; removed Inter (3 TTFs, 1,248,684 B) and JetBrains Mono Regular
+  (270,224 B), added Montserrat 1,120,644 B → net font payload −398,264 B in the exe.
+- **Theme:** sidebar always brand navy `#003473` (`Palette::sidebar()` identical in both themes) with
+  `Rustycorder` + `by OmSoft` on the same baseline (16/700 + 11/500; rail 232 pt) and clickable
+  `omsoft.com.mx` link + `RustyTerm family` footer; content follows `cx.system_dark()` with Noche/Día
+  palettes; recording red `#FF7A7A`/`#C4322B` for record affordances, azure accent for focus/actions,
+  brand status colors; WCAG AA pairs asserted in tests for both themes.
+- **Snapshots:** 27 canonical renders in `target/ui/` — 13 dark scenes + 8 light (`home-light`, `library-light`,
+  `projects-light`, `settings-light`, `editor-light`, `editor-trimmed-light`, `import-preview-light`,
+  `region-picker-selected-light`) + 900×600 dark/light for home/editor/import-preview; deterministic
+  (`home.png` SHA-256 `60032ED91BBC…`, `home-light.png` `7AD1C691F8F3…`); reviewed visually; 22 PNGs +
+  `home-tree.json` refreshed in `docs/assets/`.
+- **Tests:** UI 40 (at branding delivery) → 41 with the crop-buffer test; includes
+  `theme_follows_system_light_and_dark`, `sidebar_brand_and_omsoft_credit_present` (a11y bounds/baseline),
+  `palette_contrast_meets_aa_both_themes`, `icon_png_is_valid_256px`.
+
+### Build, size and runtime numbers (reference laptop, isolated profiles, no real library touched)
+- **Release build:** `cargo build --release -p rustycorder --no-default-features --locked` — lean feature
+  rebuild **259.2 s**, then `opt-level = "s"` full Rune rebuild **378.5 s**; `--no-default-features` removes
+  Rune devtools/headless from release while debug/test builds keep `default = ["tooling"]` for
+  `--scene/--snap/--tree/--script`.
+- **EXE size:** alpha 2 baseline `48,287,232 B` (46.05 MiB, sha256 `eff1dc2b…`) → lean + GPU-first
+  `38,340,608 B` (36.56 MiB, −20.6 %) → `opt-level = "s"` **`28,824,064 B` (27.49 MiB, sha256
+  `31a227b3…`, −40.3 % vs baseline, −24.8 % from the profile)**. PE `.rsrc` icon present (`.rsrc`
+  `0x5068`; extracted 32×32 centre RGB 0,52,115 = brand navy vs baseline generic blue 13,125,204).
+
+#### Live-window benchmark (`scripts/bench-ui.ps1`, isolated profile, `-Runs 5 -IdleSeconds 10 -NavCycles 10`)
+
+| Metric (median) | Baseline alpha 2 | Alpha 3 final (opt-s) | Δ |
+|---|---|---|---|
+| Exe | 46.05 MiB | **27.49 MiB** | **−40.3 %** |
+| Startup → window | 116.4 ms (102.3–118.0) | 78.4 ms (76.4–80.4) | −33 % |
+| Startup → first paint | 157.7 ms (139.4–162.0) | 270.3 ms (254.1–286.4) | +71 % * |
+| Working set (median / peak) | 91.6 / 102.3 MB | 87.2 / 91.0 MB | −4.8 % / −11.1 % |
+| Private bytes | 63.2 MB | 62.1 MB | −1.7 % |
+| Threads / handles | 18 / 555 | 18 / 551 | ≈ |
+| Idle CPU (10 s) | 0.000 % | 0.000 % (one noisy sample 0.156 %) | = |
+| Idle GPU util / dedicated / shared | 0.000 % / 16.16 / 20.70 MB | 0.000 % / 15.9–16.2 / 21.1–22.6 MB | ≈ |
+| Nav burst CPU per cycle (`Ctrl+1..4` ×10) | 134.4 ms (recheck 90.6; noise 97–161) | 95.3 ms clean runs (89–120) | noise, no regression |
+| `--headless probe` / `library` median | 1557 / 49.2 ms | 1162 / 44.2 ms | −25 % / −10 % |
+| lavfi 5 s (direct) | 6986 ms | 6682 ms | −4 % |
+
+\* First paint waits for GPU init now that `cpu-boot` is removed (the window itself appears ~38 ms sooner);
+still ≤ 300 ms vs the 1.2 s budget. A paired control with an active desktop (Chrome/Settings/overlay) showed
+both baseline and final exes at ≈1.2 s to first paint, so the delta is schedule-independent; runs 3–5 of the
+final exe were host-contaminated and the verdict uses clean runs 1–2. Startup window improved in both clean
+and paired conditions.
+
+### What changed (size + runtime)
+- Rune lean feature set (see `apps/desktop/Cargo.toml`) + `devtools` only through `tooling`; unused font
+  weights removed; release `[profile.release] opt-level = "s"` (thin LTO/cgu 16/strip/abort unchanged).
+- GPU-first launch (`App::new`/`spec().with_init(...).cpu_first(CpuFirst::Off)`) with `cpu-boot` compiled out.
+- `rustycorder-app` supervisor: idle blocks on `recv()` (zero timeout wakeups; was 20/s), 50 ms poll only
+  while active; progress carries `elapsed_ms`, periodic ticks no longer emit state snapshots; new tests
+  `idle_supervisor_wait_blocks_without_polling`, `active_supervisor_wait_polls_at_progress_cadence`,
+  `progress_ticks_do_not_emit_state_changed_while_recording`.
+- Region screenshot crop: `crop_rgba_slice` over `Pixels::with_rgba` borrowed bytes (no full-frame copy);
+  equivalence test against `crop_rgba`.
+- `apps/desktop/build.rs` embeds `assets/app.ico` via `windres`/`rc.exe` (no new deps); `set_app_icon`
+  sets window/taskbar icon.
+
+### Gates and packaging (alpha 3)
+- **Gates:** `cargo fmt --all -- --check`, `just verify`, `cargo test -p rustycorder` (41),
+  `cargo test -p rustycorder-app` (41; one standalone run had a transient `cli_export_smoke` lavfi record
+  failure and passed on rerun and in `just verify`), `cargo clippy -p rustycorder --all-targets -- -D warnings`,
+  `scripts/check-arch.ps1` OK, `cargo deny check` OK. Total **219 tests** (core 10 · store 55 · media 65
+  (+1 ignored) · capture 7 (+3 ignored) · app 41 · UI 41). Snapshot parity: debug `home` = `60032ED9…` and
+  `home-light` = `7AD1C691…` identical to `docs/assets/`.
+- **Packaging:** `scripts/package-windows.ps1 -Version 0.1.0 -SkipBuild` (ISCC 106.3 s):
+  `dist/rustycorder-0.1.0-windows-x64.exe` **28,824,064 B / 27.49 MiB** (`31a227b3…`),
+  `-windows-x64.zip` **191,248,261 B / 182.4 MiB** (`9c8beaab…`, includes 12 `branding/` files),
+  `-windows-x64-setup.exe` **131,050,864 B / 125.0 MiB** (`8e0faef1…`), `SHA256SUMS.txt` verified.
+  Setup icon navy (pixel (10,10) RGB 5,56,118).
+- **Final smokes:** portable ZIP → bundled ffmpeg, lavfi record 1,588 ms 640×360, export `--keep 0-600
+  --crop 0.25,0.25,0.5,0.5` → 600 ms 320×180 h264/aac, shot 1920×1080 capture 54.5 ms, library 3; installed
+  exe sha == dist exe, bundled ffmpeg, shot 41.7 ms, silent install/uninstall exit 0 (program, Start Menu,
+  HKCU key removed; isolated data kept; 0 leftover processes).
+- **Still pending:** 60 s A/V sync, 1,000-asset library, 4K/moving content, live clipboard/mixed-DPI manual
+  checks, full budget table for every row of `docs/performance.md`, release signing/workflow, M6 updater.

@@ -74,13 +74,18 @@ its logic is still covered at L1–L3 (classifiers, pure builders, fake backends
 | `just deny` | `cargo deny check` (licenses, bans, sources, advisories) |
 | `just audit` | `cargo audit` (manual/scheduled) |
 | `just verify` | `fmt-check` + `clippy` + `arch` + `test` + `deny` (fast local gate; UI job is separate because of Rune build time) |
-| `just ui` / `just build` | `cargo run -p rustycorder` / `cargo build --release -p rustycorder` |
+| `just ui` / `just build` | `cargo run -p rustycorder` (debug, Rune devtools/`tooling` on) / `cargo build --release -p rustycorder --no-default-features` (lean release: Rune without devtools, ~20 % smaller exe) |
 | `just ui-snap [args]` / `just ui-tree` | debug-only Rune tooling against a demo scene |
 | `just bench` | `scripts/bench.ps1` (release build, reference host) |
 | `just package` | `scripts/package-windows.ps1 -Version <ver>` → `dist/` (ZIP, installer, SHA256SUMS) |
 
 `just verify` must pass before every report. UI changes additionally require `just test-ui` and fresh
 headless evidence. `just bench` and `just package` are required at the cards that name them and before release.
+`scripts/bench-ui.ps1` measures the live release window (startup to window/first paint, idle working set /
+private bytes / CPU / GPU counters, `Ctrl+1..4` navigation burst) against an isolated profile without touching
+the real library; `scripts/bench.ps1` covers the headless engine scenarios. Release builds always use
+`--no-default-features` (Rune devtools/`tooling` is a debug/test feature); debug `--scene/--snap/--tree/--script`
+remains available.
 
 ## 5. UI headless modes (Rune)
 
