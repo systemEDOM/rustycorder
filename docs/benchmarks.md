@@ -272,4 +272,20 @@ version + SHA-256 in `dist\ffmpeg-info.txt`; ISCC compile 128.953 s.
   import-preview; disabled/enabled states and a11y roles verified in headless tests; live boot smoke with
   isolated `RUSTYCORDER_DATA_DIR` (window `Rustycorder`, clean close).
 - **Not measured yet:** live preview latency (≤ 300 ms target), live GUI export dialog flow, 60 s A/V sync,
-  1,000-asset library, moving-content/4K recording, installers rebuilt from alpha 2 (rebuild pending).
+  1,000-asset library, moving-content/4K recording.
+
+### Alpha 2 packaging (rebuilt 2026-12-26)
+
+- Release build after alpha 2: **3m27s** incremental (shared target; the earlier "554 min" was machine
+  suspend), `rustycorder.exe` **46.1 MB**.
+- Artifacts (`scripts/package-windows.ps1 -Version 0.1.0 -SkipBuild`, ISCC 105.437 s):
+  `rustycorder-0.1.0-windows-x64.exe` 46.1 MB (`eff1dc2b…b9ed0b`), `-windows-x64.zip` **190.8 MB**
+  (`0301a082…8a7d1e4`), `-windows-x64-setup.exe` **130.9 MB** (`10698686…c244126d`); `SHA256SUMS.txt`
+  re-verified against the files.
+- Portable ZIP smoke: `probe` → bundled `ffmpeg\ffmpeg.exe`; `record --lavfi --lavfi-audio --seconds 1.5`
+  → 1,588 ms 640×360; `export --keep 0-800 --crop 0.25,0.25,0.5,0.5 --vol-mic 0.5` → 800 ms 320×180
+  h264/aac; `shot --monitor 0` → 1920×1080, capture **46.9 ms**, total **60.6 ms** (GDI works with the
+  desktop locked); library lists 3 assets; `data\` holds `library`, `logs`, `thumbnails`, `rustycorder.db`.
+- Installer smoke: silent install exit 0 (exe + `ffmpeg\` + licenses); installed `probe` → bundled ffmpeg;
+  installed `shot` 1920×1080 capture 52.7 ms / total 65.1 ms; silent uninstall exit 0 → app dir, Start Menu
+  folder and HKCU uninstall key removed; isolated data kept; real profile absent.
