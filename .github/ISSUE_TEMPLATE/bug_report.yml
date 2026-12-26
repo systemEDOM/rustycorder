@@ -1,0 +1,33 @@
+name: Bug report
+description: Something broke, rendered wrong, or a recording was lost.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security or privacy issue?** Do not file it here — report privately via GitHub Security Advisories (see SECURITY.md).
+        Never attach real recordings or screenshots of your desktop; use synthetic/demo media or describe the issue.
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      placeholder: "0.1.0 (or git commit)"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Recording, Screenshot, Library, Settings, Editor, Packaging/install, Other]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Steps to reproduce, expected vs actual, error messages from logs if relevant (remove personal paths).
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Windows version, GPU(s), FFmpeg version, monitor layout/scaling, microphone/camera if relevant.

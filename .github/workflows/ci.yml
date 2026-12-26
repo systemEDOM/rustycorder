@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: 1.101.0
+
+jobs:
+  lint:
+    name: fmt + clippy + architecture check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - name: Architecture guardrails
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/check-arch.ps1
+
+  test:
+    name: tests (headless crates)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Install FFmpeg (pinned 9.x)
+        shell: pwsh
+        run: choco install ffmpeg --no-progress -y
+      - run: cargo test --all-targets
+      - run: cargo test --doc
+
+  ui:
+    name: Rune UI (headless tests + build)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # Rune is a large git dependency: cache target as well.
+          cache-targets: true
+      - run: cargo test -p rustycorder
+      - run: cargo check -p rustycorder

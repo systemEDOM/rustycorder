@@ -1,0 +1,166 @@
+//! Rustycorder desktop — Rune UI (M2 alpha).
+//!
+//! Run the app (live mode: opens `AppService` in the data dir discovered by `AppPaths`):
+//!   cargo run -p rustycorder
+//! Demo mode (synthetic data only; never opens SQLite or touches the library):
+//!   RUSTYCORDER_DEMO=1 cargo run -p rustycorder
+//! Headless evidence (debug builds; any tooling flag switches to demo mode):
+//!   cargo run -p rustycorder -- --scene library --snap target/ui/library.png
+//!   cargo run -p rustycorder -- --scene home --tree target/ui/home.json
+//!   cargo run -p rustycorder -- --list-scenes
+//! Our own engine CLI is unrelated and dispatched before Rune starts:
+//!   rustycorder --headless <args...>
+//!
+//! Architecture:
+//! * `main.rs` — boot (`--headless` bypass, demo detection, `AppService::open` before Rune),
+//!   fonts, `AppSpec` (scenes, setup, poll, on_key) and the root `view`.
+//! * `theme.rs` — "Graphite & Signal" tokens, type scale, metrics and formatters.
+//! * `state.rs` — `AppState`, screens, toast stack and every local transition (no I/O).
+//! * `bridge.rs` — worker job runner, event drain, job application and toast expiry (`poll`).
+//! * `demo.rs` — deterministic synthetic fixtures and `--scene` setups.
+//! * `ui/` — shell (sidebar, toasts, shared widgets) and the four screens.
+
+#![forbid(unsafe_code)]
+// Release builds are GUI-subsystem executables: launching from Explorer/Start Menu must not open
+// a console window. Debug builds keep the console for logs and Rune's headless dev-tooling flags
+// (`--scene`, `--snap`, `--tree`, `--script`).
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
+mod actions;
+mod bridge;
+mod demo;
+mod state;
+#[cfg(test)]
+mod tests;
+mod theme;
+mod ui;
+
+use rune::{AppSpec, Cx, El, KeyEvent, Tx, Waker};
+use rustycorder_app::{AppPaths, AppService};
+use state::{AppState, Boot, Screen};
+use theme::Palette;
+
+/// Bundled fonts (SIL OFL 1.1): Inter (Regular/Medium/SemiBold) for UI copy and JetBrains Mono
+/// (Regular/Medium/Bold) for numbers, timers and shortcut hints. Licence files sit next to the
+/// fonts under `apps/desktop/assets/fonts/`.
+///
+/// Rune replaces its built-in Inter faces whenever `fonts` is non-empty (verified in the pinned
+/// `rune-text` source), so Inter is registered here alongside JetBrains Mono; that also keeps
+/// headless snapshots independent of the host's installed fonts.
+pub const FONTS: &[&[u8]] = &[
+    include_bytes!("../assets/fonts/Inter-Regular.ttf"),
+    include_bytes!("../assets/fonts/Inter-Medium.ttf"),
+    include_bytes!("../assets/fonts/Inter-SemiBold.ttf"),
+    include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf"),
+    include_bytes!("../assets/fonts/JetBrainsMono-Medium.ttf"),
+    include_bytes!("../assets/fonts/JetBrainsMono-Bold.ttf"),
+];
+
+/// Stateless initial state for Rune tooling runs and headless tests (demo Home, no service).
+fn init() -> AppState {
+    demo::home()
+}
+
+/// Captures Rune's waker and, in live mode, installs it on the service event queue and starts
+/// the boot worker (monitors, microphones, defaults, assets, projects).
+fn setup(s: &mut AppState, waker: Waker) {
+    bridge::setup(s, waker);
+}
+
+/// Per-frame pump: service events in, worker job results in, toast expiry. No I/O happens here.
+fn poll(s: &mut AppState, now: f64, tx: &mut Tx) -> bool {
+    bridge::poll(s, now, tx)
+}
+
+/// Global keys not consumed by a focused control: Ctrl+1..4 jump between screens.
+fn on_key(s: &mut AppState, ev: &KeyEvent, _tx: &mut Tx) -> bool {
+    if s.boot_error.is_some() {
+        return false;
+    }
+    const NAV: [(char, Screen); 4] = [
+        ('1', Screen::Home),
+        ('2', Screen::Library),
+        ('3', Screen::Projects),
+        ('4', Screen::Settings),
+    ];
+    for (digit, screen) in NAV {
+        if ev.is_command(digit) {
+            if s.screen != screen {
+                s.screen = screen;
+            }
+            return true;
+        }
+    }
+    false
+}
+
+/// Root view: sidebar + active screen + toast overlay, rendered from `AppState`.
+fn view(s: &AppState, _cx: &mut Cx<AppState>) -> El {
+    ui::root(s, &Palette::dark())
+}
+
+/// App specification shared by the live binary, Rune headless tooling and tests.
+#[must_use]
+pub fn spec() -> AppSpec<AppState> {
+    let mut spec = AppSpec {
+        scenes: demo::SCENES,
+        fonts: FONTS,
+        families: (theme::FONT_SANS, theme::FONT_MONO),
+        setup: Some(setup),
+        poll: Some(poll),
+        on_key: Some(on_key),
+        ..AppSpec::new("Rustycorder", (1120.0, 720.0), init, view)
+    };
+    spec.min_size = Some((900.0, 600.0));
+    spec
+}
+
+/// Demo mode when `RUSTYCORDER_DEMO` is truthy or any Rune tooling flag is on the command line.
+/// Demo runs never open `AppService` and never touch the database, library or filesystem.
+#[must_use]
+pub fn demo_requested(args: &[String]) -> bool {
+    if let Some(value) = std::env::var_os("RUSTYCORDER_DEMO") {
+        let value = value.to_string_lossy().trim().to_ascii_lowercase();
+        if !(value.is_empty() || value == "0" || value == "false") {
+            return true;
+        }
+    }
+    const TOOLING: &[&str] = &[
+        "--scene",
+        "--list-scenes",
+        "--snap",
+        "--tree",
+        "--script",
+        "--help",
+        "-h",
+    ];
+    args.iter().any(|arg| {
+        TOOLING
+            .iter()
+            .any(|flag| arg == flag || arg.starts_with(&format!("{flag}=")))
+    })
+}
+
+/// Live boot: opens the data directory and `AppService` before Rune starts. Opening may emit
+/// recovery toasts; the first `poll` drains them. Failures become a banner screen.
+fn boot_live() -> Boot {
+    let paths = AppPaths::discover();
+    match AppService::open(paths) {
+        Ok(service) => Boot::Live(service),
+        Err(err) => Boot::Failed(err.to_string()),
+    }
+}
+
+fn main() {
+    let raw: Vec<String> = std::env::args().skip(1).collect();
+    // Our own headless engine CLI must be dispatched before Rune parses arguments.
+    if raw.first().map(String::as_str) == Some("--headless") {
+        std::process::exit(rustycorder_app::cli::run(&raw[1..]));
+    }
+    let boot = if demo_requested(&raw) {
+        Boot::Demo
+    } else {
+        boot_live()
+    };
+    spec().with_init(move || AppState::boot(boot)).run();
+}

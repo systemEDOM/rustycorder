@@ -1,0 +1,40 @@
+[package]
+name = "rustycorder-capture"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Windows capture primitives: DXGI monitors, GDI screenshots, WASAPI audio capture"
+publish = false
+
+[dependencies]
+rustycorder-core = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+png = { workspace = true }
+wasapi = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_System_SystemInformation",
+    "Win32_UI_HiDpi",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+
+# Unsafe is denied crate-wide; only modules under src/win may opt in locally with
+# a documented SAFETY comment (docs/architecture.md §3, scripts/check-arch.ps1).
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

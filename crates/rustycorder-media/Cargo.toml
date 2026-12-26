@@ -1,0 +1,36 @@
+[package]
+name = "rustycorder-media"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "FFmpeg/FFprobe supervision, argument builders, progress parsing and encoder probing"
+publish = false
+
+[dependencies]
+rustycorder-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+    "Win32_System_IO",
+] }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+# Unsafe is denied crate-wide; only the Job Object module under src/win/ may opt
+# in locally with a documented SAFETY comment (docs/architecture.md §3).
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

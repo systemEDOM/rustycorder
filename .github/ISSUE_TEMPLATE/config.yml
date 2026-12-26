@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability (private)
+    url: https://github.com/systemEDOM/rustycorder/security/advisories/new
+    about: Report security or privacy issues privately.
+  - name: Documentation and roadmap
+    url: https://github.com/systemEDOM/rustycorder/blob/main/PLAN.md
+    about: Read PLAN.md and docs/ before proposing scope changes.

@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a capture, library, editing or packaging improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or workflow
+      description: What are you trying to do that is hard or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior you would like (keep in mind the local-only, low-resource goals).
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This does not require a backend, account, cloud sync or telemetry.
+          required: true

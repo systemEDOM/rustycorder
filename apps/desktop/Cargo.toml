@@ -1,0 +1,20 @@
+[package]
+name = "rustycorder"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Rustycorder - local-first, open-source screen recorder, screenshot tool and lightweight editor"
+publish = false
+
+[dependencies]
+rustycorder-core = { workspace = true }
+rustycorder-app = { workspace = true }
+# Rune is pinned to a reviewed development revision (ADR-0002, ADR-0005).
+# Read the pinned checkout before coding against it.
+rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", features = ["native-file-dialog"] }
+
+[lints]
+workspace = true

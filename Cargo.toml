@@ -1,0 +1,61 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/rustycorder-core",
+    "crates/rustycorder-store",
+    "crates/rustycorder-media",
+    "crates/rustycorder-capture",
+    "crates/rustycorder-app",
+    "apps/desktop",
+]
+# apps/desktop is built with `-p rustycorder`: Rune is a large git dependency and
+# must not slow down the fast crate gates.
+default-members = [
+    "crates/rustycorder-core",
+    "crates/rustycorder-store",
+    "crates/rustycorder-media",
+    "crates/rustycorder-capture",
+    "crates/rustycorder-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.101"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/systemEDOM/rustycorder"
+authors = ["Rustycorder contributors"]
+
+[workspace.dependencies]
+rustycorder-core = { path = "crates/rustycorder-core" }
+rustycorder-store = { path = "crates/rustycorder-store" }
+rustycorder-media = { path = "crates/rustycorder-media" }
+rustycorder-capture = { path = "crates/rustycorder-capture" }
+rustycorder-app = { path = "crates/rustycorder-app" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+uuid = { version = "1.30", features = ["v4", "v7", "serde"] }
+thiserror = "2.0.24"
+sha2 = "0.11.3"
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+rusqlite_migration = "2.9.0"
+tempfile = "3.27.0"
+interprocess = "2.4.11"
+wasapi = "0.28.0"
+png = "0.18.1"
+windows = { version = "0.62.2", default-features = false }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# Correctness and standard lints are enforced with `-D warnings`.
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+# Thin LTO + 16 codegen units keeps release builds practical on a workstation
+# (Rune is a large workspace) while retaining cross-crate inlining.
+lto = "thin"
+codegen-units = 16
+strip = true
+panic = "abort"
