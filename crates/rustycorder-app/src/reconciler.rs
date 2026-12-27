@@ -92,16 +92,18 @@ fn recover_session(
     }
 
     let journal = JournalPlan::from_json(&session.plan_json);
-    let (asset_name, final_file_name, audio_streams) = match &journal {
+    let (asset_name, final_file_name, audio_streams, plan_fps) = match &journal {
         Some(plan) => (
             plan.asset_name.clone(),
             plan.final_file_name.clone(),
             plan.audio_streams,
+            Some(f64::from(plan.plan.fps)),
         ),
         None => (
             "Recovered recording".to_string(),
             "Recovered recording.mp4".to_string(),
             0,
+            None,
         ),
     };
 
@@ -200,7 +202,8 @@ fn recover_session(
                 duration_ms: Some(probe.duration_ms.max(0)),
                 width: facts.width,
                 height: facts.height,
-                fps: facts.fps,
+                // Prefer the journaled plan rate; probe fallback only when the plan was corrupt.
+                fps: plan_fps.or(facts.fps),
                 vcodec: facts.vcodec,
                 acodec: facts.acodec,
                 created_at_ms: session.started_at_ms,

@@ -361,7 +361,8 @@ impl AppService {
                 duration_ms: Some(probe.duration_ms.max(0)),
                 width: facts.width,
                 height: facts.height,
-                fps: facts.fps,
+                // Exports run at the source EDL frame rate (already normalized/validated).
+                fps: Some(normalized.source.fps),
                 vcodec: facts.vcodec,
                 acodec: facts.acodec,
                 created_at_ms: now,

@@ -617,7 +617,9 @@ impl Supervisor {
             duration_ms: Some(probe.duration_ms.max(0)),
             width: facts.width,
             height: facts.height,
-            fps: facts.fps,
+            // The segment pipeline records at the requested constant frame rate; ffprobe's
+            // average/real-base rates can drift after pause/resume concat (e.g. 28/60 for 30).
+            fps: Some(f64::from(active.request.plan.fps)),
             vcodec: facts.vcodec,
             acodec: facts.acodec,
             created_at_ms: active.request.now_ms,
@@ -788,14 +790,9 @@ pub(crate) fn probe_facts(probe: &ProbeInfo) -> ProbeFacts {
     ProbeFacts {
         width: video.and_then(|s| s.width),
         height: video.and_then(|s| s.height),
-        // Prefer the nominal ("real base") rate: paused/resumed recordings are constant frame
-        // rate, while ffprobe's average rate can drift a frame below it after a segment concat.
-        fps: video.and_then(|s| {
-            s.r_frame_rate
-                .as_deref()
-                .and_then(parse_frame_rate)
-                .or_else(|| s.avg_frame_rate.as_deref().and_then(parse_frame_rate))
-        }),
+        fps: video
+            .and_then(|s| s.avg_frame_rate.as_deref())
+            .and_then(parse_frame_rate),
         vcodec: video.and_then(|s| s.codec_name.clone()),
         acodec: audio.and_then(|s| s.codec_name.clone()),
     }
@@ -839,7 +836,6 @@ mod tests {
             width: None,
             height: None,
             avg_frame_rate: None,
-            r_frame_rate: None,
             sample_rate: None,
             channels: None,
         }
@@ -917,7 +913,6 @@ mod tests {
         video.width = Some(1920);
         video.height = Some(1080);
         video.avg_frame_rate = Some("30/1".to_string());
-        video.r_frame_rate = Some("30/1".to_string());
         let audio = stream("audio", "aac");
         let probe = ProbeInfo {
             duration_ms: 1500,
@@ -931,26 +926,5 @@ mod tests {
         assert_eq!(facts.fps, Some(30.0));
         assert_eq!(facts.vcodec.as_deref(), Some("h264"));
         assert_eq!(facts.acodec.as_deref(), Some("aac"));
-    }
-
-    #[test]
-    fn probe_facts_prefers_nominal_frame_rate_and_falls_back_to_average() {
-        let mut video = stream("video", "h264");
-        video.avg_frame_rate = Some("29/1".to_string());
-        video.r_frame_rate = Some("30/1".to_string());
-        let mut probe = ProbeInfo {
-            duration_ms: 1000,
-            format_name: None,
-            size_bytes: None,
-            streams: vec![video.clone()],
-        };
-        assert_eq!(probe_facts(&probe).fps, Some(30.0));
-
-        // Unusable r_frame_rate values fall back to the average rate.
-        for unusable in [Some("0/0"), Some("NaN"), None] {
-            video.r_frame_rate = unusable.map(str::to_string);
-            probe.streams = vec![video.clone()];
-            assert_eq!(probe_facts(&probe).fps, Some(29.0));
-        }
     }
 }
