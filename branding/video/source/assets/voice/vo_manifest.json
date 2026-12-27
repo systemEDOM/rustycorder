@@ -1,0 +1,95 @@
+{
+  "voice": "en-US-GuyNeural",
+  "rate": "+10%",
+  "pitch": "-12Hz",
+  "engine": "edge-tts 7.4.2",
+  "sample_rate": 48000,
+  "lines": [
+    {
+      "file": "vo_1_open.wav",
+      "text": "Rustycorder: local-first capture for Windows.",
+      "cue_s": 0.42,
+      "cue_ns": 420000000,
+      "duration_s": 2.53,
+      "end_s": 2.95,
+      "median_f0_hz": 152.7,
+      "voiced_frames": 119,
+      "rms_dbfs": -23.06,
+      "peak_dbfs": -5.24
+    },
+    {
+      "file": "vo_2_tagline.wav",
+      "text": "Capture it. Keep it yours.",
+      "cue_s": 3.55,
+      "cue_ns": 3550000000,
+      "duration_s": 2.37,
+      "end_s": 5.92,
+      "median_f0_hz": 164.3,
+      "voiced_frames": 65,
+      "rms_dbfs": -25.67,
+      "peak_dbfs": -5.11
+    },
+    {
+      "file": "vo_3_record.wav",
+      "text": "Record screen or region, pause and resume, with mic and system audio.",
+      "cue_s": 6.8,
+      "cue_ns": 6800000000,
+      "duration_s": 3.67,
+      "end_s": 10.47,
+      "median_f0_hz": 145.9,
+      "voiced_frames": 211,
+      "rms_dbfs": -22.17,
+      "peak_dbfs": -6.24
+    },
+    {
+      "file": "vo_4_screenshots.wav",
+      "text": "Pick a region. It's copied and saved, ready to paste.",
+      "cue_s": 11.05,
+      "cue_ns": 11050000000,
+      "duration_s": 3.57,
+      "end_s": 14.62,
+      "median_f0_hz": 169.3,
+      "voiced_frames": 147,
+      "rms_dbfs": -24.36,
+      "peak_dbfs": -5.87
+    },
+    {
+      "file": "vo_5_editor.wav",
+      "text": "Trim, crop, place the camera, and export whenever you're ready.",
+      "cue_s": 15.35,
+      "cue_ns": 15350000000,
+      "duration_s": 3.25,
+      "end_s": 18.6,
+      "median_f0_hz": 153.9,
+      "voiced_frames": 172,
+      "rms_dbfs": -22.89,
+      "peak_dbfs": -5.0
+    },
+    {
+      "file": "vo_6_bundles.wav",
+      "text": "Bundle a project into one file, and preview every import first.",
+      "cue_s": 19.65,
+      "cue_ns": 19650000000,
+      "duration_s": 3.25,
+      "end_s": 22.9,
+      "median_f0_hz": 144.5,
+      "voiced_frames": 188,
+      "rms_dbfs": -22.17,
+      "peak_dbfs": -5.31
+    },
+    {
+      "file": "vo_7_close.wav",
+      "text": "Open source and local-first. Keep it yours.",
+      "cue_s": 23.92,
+      "cue_ns": 23920000000,
+      "duration_s": 3.235,
+      "end_s": 27.155,
+      "median_f0_hz": 147.6,
+      "voiced_frames": 123,
+      "rms_dbfs": -23.17,
+      "peak_dbfs": -6.38
+    }
+  ],
+  "median_of_line_medians_f0_hz": 152.7,
+  "total_speech_s": 21.88
+}

@@ -42,5 +42,9 @@ All notable changes to Rustycorder are documented in this file. The format follo
   idle (20 wakeups/s → 0) and recording ticks stop cloning snapshots; zero-copy region crop from borrowed
   RGBA; `scripts/bench-ui.ps1` benchmark harness; exe **46.05 → 27.49 MiB (−40.3 %)**; `dist/` rebuilt
   (27.5 MiB exe, 182.4 MiB ZIP, 125.0 MiB installer).
+- **Promo video:** `branding/video/rustycorder-promo.mp4` — 27.85 s, 1920×1080@60, English voiceover
+  (`en-US-GuyNeural`) + original 112 BPM score with a driving rhythm section, mixed/mastered in Bloodshot
+  (`MixGraph`) at −14 LUFS / −1.8 dBTP; poster, README, film source, generators and voice WAVs under
+  `branding/video/`; not compiled or bundled.
 
 [Unreleased]: https://github.com/systemEDOM/rustycorder/commits/main

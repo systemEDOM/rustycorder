@@ -23,6 +23,10 @@ no telemetry.
 
 *(Screenshots are deterministic headless renders of demo scenes with synthetic data.)*
 
+**Promo video (27.85 s, English voiceover + original score):** [`branding/video/rustycorder-promo.mp4`](branding/video/rustycorder-promo.mp4) — 1920×1080 at 60 fps, H.264 + AAC, 7.5 MiB. Film source, asset/voice generators and re-render steps live in [`branding/video/README.md`](branding/video/README.md); it stays under `branding/` only and is never compiled into the app or bundled in the portable ZIP/installer.
+
+[![Rustycorder promo video](branding/video/poster.png)](branding/video/rustycorder-promo.mp4)
+
 ## Features available now (alpha, this build)
 
 - **Brand & appearance** — original **"Navy & Azure"** identity in the RustyTerm family: the sidebar is
@@ -91,6 +95,8 @@ dirs only — they never read your real library.
 - [`docs/ux-spec.md`](docs/ux-spec.md) — screens, flows, shortcuts, tokens.
 - [`branding/brand-guide.md`](branding/brand-guide.md) — "Navy & Azure" identity: mark, icon family, palette,
   typography and theme mapping (`branding/tokens.json`, SVGs, PNGs, `.ico`).
+- [`branding/video/README.md`](branding/video/README.md) — 27.85 s promo film (English voiceover + original
+  score; Bloodshot source, generators and re-render steps).
 - [`docs/learning.md`](docs/learning.md) — owner's Rust path and glossary (Spanish).
 - [`docs/adr/`](docs/adr/) — architecture decision records.
 - [`docs/third-party.md`](docs/third-party.md) — bundled third-party binaries and licenses.
