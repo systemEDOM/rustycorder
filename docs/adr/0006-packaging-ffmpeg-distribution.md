@@ -6,7 +6,7 @@
 
 ## Context
 
-Rustycorder must be both **portable** (unzip and run, data beside the exe) and **installable** (normal Windows
+RustyCorder must be both **portable** (unzip and run, data beside the exe) and **installable** (normal Windows
 app for non-technical users), with no admin rights, no backend, and a predictable way to locate its FFmpeg
 sidecars. The app needs FFmpeg 9.x (`ddagrab`, hardware encoders, AAC) which is a separate multi-hundred-MB
 executable under LGPLv2.1+/GPLv3 depending on the build. Unsigned binaries trigger SmartScreen warnings until
@@ -19,12 +19,12 @@ reputation is earned; code-signing certificates cost money and are a later conce
      `ffmpeg/ffprobe.exe`, `portable.txt`, `README.md`, `CHANGELOG.md`, `licenses/` (our MIT/Apache + FFmpeg
      license + third-party notices), `docs/` highlights.
    - **Per-user installer** `rustycorder-<ver>-windows-x64-setup.exe` built with **Inno Setup** (same approach
-     as sibling RustyTerm): `PrivilegesRequired=lowest`, `DefaultDirName={localappdata}\Programs\Rustycorder`,
+     as sibling RustyTerm): `PrivilegesRequired=lowest`, `DefaultDirName={localappdata}\Programs\RustyCorder`,
      Start Menu shortcut, optional desktop icon, `.rcproj` file association (per-user `HKCU`), uninstaller that
      never touches the user's library/data folders. LZMA2 compression; silent-install friendly for smoke tests.
    - `SHA256SUMS.txt` lists both artifacts (+ raw exe for the M6 updater payload).
-2. **Data locations:** installed builds store DB/cache/logs in `%LOCALAPPDATA%\Rustycorder\`; the library is
-   user-configurable and defaults to `%USERPROFILE%\Videos\Rustycorder\`. Portable mode (marker `portable.txt`
+2. **Data locations:** installed builds store DB/cache/logs in `%LOCALAPPDATA%\RustyCorder\`; the library is
+   user-configurable and defaults to `%USERPROFILE%\Videos\RustyCorder\`. Portable mode (marker `portable.txt`
    beside the exe, or a writable `data\` folder beside the exe) puts DB/cache/logs in `<exe_dir>\data\` and the
    library by default in `<data_dir>\library\`. `RUSTYCORDER_DATA_DIR` overrides for tests/dev only. Rationale:
    `%LOCALAPPDATA%` is never roamed/synced (SQLite WAL is unsafe on network/OneDrive folders) and the install

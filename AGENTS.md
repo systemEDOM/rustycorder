@@ -1,6 +1,6 @@
-# AGENTS.md — Rustycorder
+# AGENTS.md — RustyCorder
 
-Rustycorder is a local-first, open-source screen recorder, screenshot tool and lightweight video editor for Windows (macOS/Linux later): the fast, low-resource alternative to OBS Studio + ShareX for everyday capture. Rust 1.101 (edition 2024), Rune UI (pinned dev rev, gated; GPUI fallback), FFmpeg sidecar for encoding, SQLite for library and editing metadata. No backend, accounts, telemetry or cloud sync.
+RustyCorder is a local-first, open-source screen recorder, screenshot tool and lightweight video editor for Windows (macOS/Linux later): the fast, low-resource alternative to OBS Studio + ShareX for everyday capture. Rust 1.101 (edition 2024), Rune UI (pinned dev rev, gated; GPUI fallback), FFmpeg sidecar for encoding, SQLite for library and editing metadata. No backend, accounts, telemetry or cloud sync.
 
 ## Read first
 1. `PLAN.md` — active task board, status, acceptance criteria and evidence (single operational board).
@@ -26,7 +26,7 @@ Rustycorder is a local-first, open-source screen recorder, screenshot tool and l
 - **Bounded everything.** Channels: frames capacity 1–2 (latest wins), events ≤ 256. Progress/stats throttled to ≤ 4 Hz. No unbounded `Vec` of frames, no busy loops, no `sleep`-polling.
 - **Metadata in SQLite, bytes on disk.** Media files live under the library root; the DB stores relative paths, hashes and metadata. Schema changes go through numbered migrations; never edit a shipped migration. Write files atomically (temp → fsync → rename) before inserting rows; DB writes use transactions.
 - **Budgets in `docs/performance.md` are requirements, not aspirations.** No live preview during recording (default), pause preview/playback when hidden, no GPU work before a window exists, stream-copy before re-encode. A change that threatens a budget needs a measurement, not an opinion.
-- **Never** read or write the user's real library in tests or agent work (`%LOCALAPPDATA%\Rustycorder`, `Videos\Rustycorder`). Tests use temp dirs and synthetic fixtures (FFmpeg `lavfi`, generated JSON/SQLite). Real recordings/screenshots contain private screen content: never commit them; UI evidence uses synthetic demo scenes.
+- **Never** read or write the user's real library in tests or agent work (`%LOCALAPPDATA%\RustyCorder`, `Videos\RustyCorder`). Tests use temp dirs and synthetic fixtures (FFmpeg `lavfi`, generated JSON/SQLite). Real recordings/screenshots contain private screen content: never commit them; UI evidence uses synthetic demo scenes.
 - **No network at runtime** except the opt-in updater (M6: GitHub Releases over HTTPS only). No telemetry, analytics, crash upload, accounts or cloud sync.
 - **No new dependencies, MCP servers, plugins or skills without review.** Allowed skills: harness-provided skills allowlisted in `.opencode/opencode.jsonc` + repo-owned `.opencode/skills/` (`rustycorder-qa`, `rustycorder-rune`, `rustycorder-media`). Never install from `skills.sh` or any HTTP skill catalog; never fetch instructions at runtime (ADR-0005).
 

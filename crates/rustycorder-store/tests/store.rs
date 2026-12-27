@@ -251,7 +251,7 @@ fn reopen_file_db_preserves_all_data() {
         let edit = db
             .save_edit(&asset_id, None, r#"{"v":1}"#, 120)
             .expect("save edit");
-        db.set_setting("library.root", r#""C:\\Videos\\Rustycorder""#, 130)
+        db.set_setting("library.root", r#""C:\\Videos\\RustyCorder""#, 130)
             .expect("set setting");
         let mut closed = session("s-closed", &asset_id, "recording", 140);
         closed.segments_json = r#"[{"index":1}]"#.to_owned();
@@ -278,7 +278,7 @@ fn reopen_file_db_preserves_all_data() {
         db.get_setting("library.root")
             .expect("get setting")
             .as_deref(),
-        Some(r#""C:\\Videos\\Rustycorder""#)
+        Some(r#""C:\\Videos\\RustyCorder""#)
     );
     let stored_closed = db
         .get_session("s-closed")
@@ -1595,7 +1595,7 @@ fn settings_roundtrip_validation_and_ordering() {
     assert_eq!(db.get_setting("library.root").expect("get missing"), None);
     assert_eq!(db.list_settings().expect("empty list"), Vec::new());
 
-    let root = r#""C:\\Videos\\Rustycorder""#;
+    let root = r#""C:\\Videos\\RustyCorder""#;
     db.set_setting("library.root", root, 100).expect("set root");
     assert_eq!(
         db.get_setting("library.root").expect("get root").as_deref(),

@@ -1,4 +1,4 @@
-//! Rustycorder desktop — Rune UI (M2 alpha).
+//! RustyCorder desktop — Rune UI (M2 alpha).
 //!
 //! Run the app (live mode: opens `AppService` in the data dir discovered by `AppPaths`):
 //!   cargo run -p rustycorder
@@ -69,7 +69,7 @@ pub const FONTS: &[&[u8]] = &[
     include_bytes!("../assets/fonts/JetBrainsMono-Bold.ttf"),
 ];
 
-/// Rustycorder app icon (PNG, 256×256, navy squircle + capture loop + azure record dot):
+/// RustyCorder app icon (PNG, 256×256, navy squircle + capture loop + azure record dot):
 /// artwork generated from `branding/tools/generate_brand.py` and installed as the window and
 /// taskbar icon with `rune::set_app_icon` before the app starts. Headless tooling ignores it.
 pub const ICON_PNG: &[u8] = include_bytes!("../assets/icon-256.png");
@@ -186,7 +186,7 @@ pub fn spec() -> AppSpec<AppState> {
         setup: Some(setup),
         poll: Some(poll),
         on_key: Some(on_key),
-        ..AppSpec::new("Rustycorder", (1120.0, 720.0), init, view)
+        ..AppSpec::new("RustyCorder", (1120.0, 720.0), init, view)
     };
     spec.min_size = Some((900.0, 600.0));
     spec

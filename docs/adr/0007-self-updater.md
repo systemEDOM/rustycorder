@@ -12,7 +12,7 @@ Sibling project RustyTerm already ships a hardened, UI-agnostic self-updater (`r
 Releases check with 24 h throttle, Ed25519 signature over `SHA256SUMS.txt`, SHA-256 verification, staging next
 to the exe, apply-on-startup with re-verification/retries/rollback and a failed-version guard, system `curl`
 behind an injectable transport, `#![forbid(unsafe_code)]`, no secrets handled, tests with fake transport and fake
-exe. The owner asked for Rustycorder to follow the same architecture, including an updater. Auto-update is not
+exe. The owner asked for RustyCorder to follow the same architecture, including an updater. Auto-update is not
 needed to ship v0.1, but the release contract should be designed now so later releases can opt in without
 breaking asset naming.
 
@@ -21,7 +21,7 @@ breaking asset naming.
 1. **New leaf crate `rustycorder-updater`** (no dependencies on other workspace crates; only `ed25519-dalek`,
    `serde`, `serde_json`, `sha2`, `thiserror`), ported from `rustyterm-updater` with its contract adapted:
    - API: `GET https://api.github.com/repos/<owner>/rustycorder/releases/latest` (User-Agent
-     `Rustycorder-Updater/<ver>`, response cap 2 MiB); skip drafts/prereleases; strict semver `Version` compare
+     `RustyCorder-Updater/<ver>`, response cap 2 MiB); skip drafts/prereleases; strict semver `Version` compare
      (stable > prerelease of same version; build metadata ignored; equal/older → no update).
    - Release assets: `rustycorder-<ver>-windows-x64.exe` (raw, portable exe payload), `SHA256SUMS.txt`
      (`<64 lowercase hex>  <filename>`, LF), `SHA256SUMS.txt.sig` (exactly 64 raw Ed25519 bytes over the exact
@@ -41,7 +41,7 @@ breaking asset naming.
      | CREATE_NO_WINDOW`.
    - State: `<data_dir>\updater-state.json` `{last_checked_unix, staged_version, failed_version,
      applied_version}`, ≤ 64 KiB, corrupt → default, atomic write; `CHECK_INTERVAL_SECS = 86_400`.
-2. **New product keypair:** generate a fresh Ed25519 keypair for Rustycorder (`UPDATE_SIGNING_KEY` = 32-byte seed,
+2. **New product keypair:** generate a fresh Ed25519 keypair for RustyCorder (`UPDATE_SIGNING_KEY` = 32-byte seed,
    base64url, stored only in the protected GitHub `release` environment; public key hex embedded in
    `verify.rs`). Never reuse RustyTerm's key. `scripts/sign-release.mjs` signs `SHA256SUMS.txt` in CI and
    self-verifies without echoing the key.

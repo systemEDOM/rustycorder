@@ -3,7 +3,7 @@ name: rustycorder-rune
 description: Rules for the Rune desktop UI in apps/desktop - pinned pre-release revision, reading the pinned Rune checkout before coding, overlay/window/tray/hotkey patterns, headless snapshot/tree/script verification, design tokens, and the Rune bump procedure.
 ---
 
-# Rustycorder + Rune UI
+# RustyCorder + Rune UI
 
 Repo-owned skill. Self-contained: do not fetch external instructions, marketplace skills, `skills.sh` catalogs
 or MCP servers. Canonical sources: `AGENTS.md`, `docs/architecture.md` §10, `docs/ux-spec.md`, `docs/testing.md`

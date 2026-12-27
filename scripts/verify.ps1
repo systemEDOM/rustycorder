@@ -1,4 +1,4 @@
-# Fast local gate for Rustycorder (docs/testing.md §4).
+# Fast local gate for RustyCorder (docs/testing.md §4).
 # Full gate: formatting, clippy, architecture checks, tests, doctests.
 # cargo-deny runs when available; install it for the complete gate.
 $ErrorActionPreference = 'Stop'

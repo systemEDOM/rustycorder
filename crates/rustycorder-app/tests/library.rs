@@ -91,11 +91,11 @@ fn screenshot_paths_avoid_collisions() {
 
 #[test]
 fn library_paths_are_confined() {
-    let root = Path::new(r"C:\Users\ana\Videos\Rustycorder");
+    let root = Path::new(r"C:\Users\ana\Videos\RustyCorder");
     let joined = resolve_in_library(root, "recordings/abc/work/seg-0001.mkv").unwrap();
     assert_eq!(
         joined,
-        Path::new(r"C:\Users\ana\Videos\Rustycorder\recordings\abc\work\seg-0001.mkv")
+        Path::new(r"C:\Users\ana\Videos\RustyCorder\recordings\abc\work\seg-0001.mkv")
     );
 
     for bad in [

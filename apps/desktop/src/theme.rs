@@ -1,4 +1,4 @@
-//! Design tokens for Rustycorder — **"Navy & Azure"** (`branding/brand-guide.md`,
+//! Design tokens for RustyCorder — **"Navy & Azure"** (`branding/brand-guide.md`,
 //! `branding/tokens.json`).
 //!
 //! `Palette::new(dark)` resolves the dark ("Noche") or light ("Día") application theme; the app
@@ -37,7 +37,7 @@ pub mod metrics {
     pub const S6: f32 = 24.0;
     pub const S8: f32 = 32.0;
 
-    pub const SIDEBAR_W: f32 = 232.0;
+    pub const SIDEBAR_W: f32 = 240.0;
     pub const PAGE_PAD: f32 = 32.0;
     pub const CONTROL_H: f32 = 36.0;
     pub const CONTROL_H_SM: f32 = 30.0;
@@ -65,9 +65,9 @@ pub mod ts {
     pub const BUTTON: TextStyle = TextStyle::new(13.0, 600.0).lh(19.0);
     pub const CAPTION: TextStyle = TextStyle::new(12.0, 400.0).lh(17.0);
     pub const CAPTION_MEDIUM: TextStyle = TextStyle::new(12.0, 500.0).lh(17.0);
-    /// Wordmark ("Rustycorder"): Montserrat Bold, tracking −0.012 em (−0.2 px at 17 px).
-    /// 16 px (instead of 17.5) so the 232 pt rail fits the wordmark and the "by OmSoft" credit
-    /// on one row beside the 30 pt mark.
+    /// Wordmark ("RustyCorder"): Montserrat Bold, tracking −0.012 em (−0.2 px at 16 px).
+    /// 16 px keeps the 240 pt rail wide enough for mark + wordmark + "by OmSoft" on one row
+    /// with breathing room at the right padding.
     pub const BRAND: TextStyle = TextStyle::new(16.0, 700.0).lh(22.0).tracking(-0.2);
     /// Subdued "by OmSoft" credit set beside the wordmark on the same baseline (11 px).
     pub const BYLINE: TextStyle = TextStyle::new(11.0, 500.0).lh(15.0);

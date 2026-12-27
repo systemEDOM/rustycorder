@@ -20,7 +20,7 @@ use rustycorder_capture::{AudioCapture, spawn_microphone, spawn_system_audio};
 
 use crate::error::AppError;
 
-/// Prefix for every audio pipe created by Rustycorder.
+/// Prefix for every audio pipe created by RustyCorder.
 pub const PIPE_PREFIX: &str = "rustycorder";
 
 /// Result sent from the pipe writer thread: capture connected, or a failure reason.

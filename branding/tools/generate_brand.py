@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Rustycorder brand assets (original artwork) from one geometry + token source.
+"""Generate RustyCorder brand assets (original artwork) from one geometry + token source.
 
 Run from the repo root:
     python branding/tools/generate_brand.py
@@ -294,7 +294,7 @@ def render_mark_png(px: int, loop: str, dot: str) -> Image.Image:
 
 # ----- Wordmark (outlined via fontTools + raster via Pillow) --------------------------------
 
-WORDMARK = "Rustycorder"
+WORDMARK = "RustyCorder"
 TRACKING_EM = -0.012
 
 
@@ -600,22 +600,22 @@ def write_tokens(path: str):
     pairs = verified_pairs()
     tokens = {
         "$meta": {
-            "name": "Rustycorder brand & UI tokens",
+            "name": "RustyCorder brand & UI tokens",
             "version": "1.0.0",
             "date": "2026-12-26",
             "description": "Machine-readable companion to branding/brand-guide.md. themes.<theme>.palette maps 1:1 to Palette in apps/desktop/src/theme.rs; sidebar is identical in both themes (Palette::sidebar()).",
-            "origin": "Original Rustycorder artwork and tokens. The deep-blue, rounded-loop language is inspired by omsoft.com.mx, the same visual family as RustyTerm; no OmSoft or RustyTerm logo, trademark or asset is copied.",
+            "origin": "Original RustyCorder artwork and tokens. The deep-blue, rounded-loop language is inspired by omsoft.com.mx; no OmSoft or RustyTerm logo, trademark or asset is copied.",
             "canonicalDocs": ["branding/brand-guide.md"],
             "generator": "branding/tools/generate_brand.py",
         },
         "brand": {
-            "name": "Rustycorder",
-            "wordmark": "Rustycorder",
-            "case": "One word, capital R only (never 'RustyCorder', 'Rusty Corder' or 'RUSTYCORDER').",
+            "name": "RustyCorder",
+            "wordmark": "RustyCorder",
+            "case": "One word, capital R and capital C, no space (never 'Rustycorder', 'Rusty Corder' or 'RUSTYCORDER').",
             "descriptor": "Local-first screen recorder, screenshot tool and light editor",
             "tagline": {"en": "Capture it. Keep it yours.", "es": "Captúralo. Se queda contigo."},
             "concept": "The capture loop: a rounded viewfinder frame drawn with one uniform white/ink stroke; its top-right corner stays open, and a single bright-azure record dot sits in that opening - the moment being captured.",
-            "family": "Navy & Azure family shared with RustyTerm; brand credit to omsoft.com.mx.",
+            "family": "Navy & Azure; brand credit to omsoft.com.mx.",
         },
         "colors": {
             "ink": {"900": "#001B3F", "850": "#00214D", "800": "#00295C", "750": "#002F6C"},
@@ -700,8 +700,8 @@ def main() -> int:
         return 1
 
     # Tile icons.
-    write_app_icon_svg(os.path.join(BRAND_DIR, "app-icon.svg"), "Rustycorder app icon")
-    write_app_icon_svg(os.path.join(BRAND_DIR, "favicon.svg"), "Rustycorder")
+    write_app_icon_svg(os.path.join(BRAND_DIR, "app-icon.svg"), "RustyCorder app icon")
+    write_app_icon_svg(os.path.join(BRAND_DIR, "favicon.svg"), "RustyCorder")
     master = render_icon_master(2048)
     for px in (512, 256, 128, 64, 32, 16):
         master.resize((px, px), Image.LANCZOS).save(os.path.join(BRAND_DIR, f"icon-{px}.png"))
@@ -712,11 +712,11 @@ def main() -> int:
     # Symbol variants (SVG).
     mark_head = f'  <title id="rc-title">'
     with open(os.path.join(BRAND_DIR, "logo-mark.svg"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(svg_header(GRID, GRID, "Rustycorder symbol") + mark_group(NAVY, AZURE_ON_LIGHT) + "</svg>\n")
+        f.write(svg_header(GRID, GRID, "RustyCorder symbol") + mark_group(NAVY, AZURE_ON_LIGHT) + "</svg>\n")
     with open(os.path.join(BRAND_DIR, "logo-mark-dark.svg"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(svg_header(GRID, GRID, "Rustycorder symbol (dark surfaces)") + mark_group(WHITE, AZURE_ON_NAVY) + "</svg>\n")
+        f.write(svg_header(GRID, GRID, "RustyCorder symbol (dark surfaces)") + mark_group(WHITE, AZURE_ON_NAVY) + "</svg>\n")
     with open(os.path.join(BRAND_DIR, "logo-mark-mono.svg"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(svg_header(GRID, GRID, "Rustycorder symbol (mono)") + mark_group("currentColor", "currentColor") + "</svg>\n")
+        f.write(svg_header(GRID, GRID, "RustyCorder symbol (mono)") + mark_group("currentColor", "currentColor") + "</svg>\n")
 
     # Horizontal lockups (PNG on transparent + SVG with outlined wordmark).
     primary, info_p = render_lockup_rgba(112.0, NAVY, AZURE_ON_LIGHT, NAVY)
@@ -725,10 +725,10 @@ def main() -> int:
     dark.save(os.path.join(BRAND_DIR, "logo-dark.png"))
     banner = render_banner(dark)
     banner.save(os.path.join(BRAND_DIR, "logo-lockup.png"))
-    write_lockup_svg(os.path.join(BRAND_DIR, "logo-primary.svg"), "Rustycorder", NAVY, AZURE_ON_LIGHT, NAVY)
-    write_lockup_svg(os.path.join(BRAND_DIR, "logo-dark.svg"), "Rustycorder (dark surfaces)", WHITE, AZURE_ON_NAVY, "#F2F7FF")
-    write_wordmark_svg(os.path.join(BRAND_DIR, "wordmark.svg"), "Rustycorder wordmark", NAVY)
-    write_wordmark_svg(os.path.join(BRAND_DIR, "wordmark-dark.svg"), "Rustycorder wordmark (dark surfaces)", "#F2F7FF")
+    write_lockup_svg(os.path.join(BRAND_DIR, "logo-primary.svg"), "RustyCorder", NAVY, AZURE_ON_LIGHT, NAVY)
+    write_lockup_svg(os.path.join(BRAND_DIR, "logo-dark.svg"), "RustyCorder (dark surfaces)", WHITE, AZURE_ON_NAVY, "#F2F7FF")
+    write_wordmark_svg(os.path.join(BRAND_DIR, "wordmark.svg"), "RustyCorder wordmark", NAVY)
+    write_wordmark_svg(os.path.join(BRAND_DIR, "wordmark-dark.svg"), "RustyCorder wordmark (dark surfaces)", "#F2F7FF")
 
     pairs = write_tokens(os.path.join(BRAND_DIR, "tokens.json"))
 

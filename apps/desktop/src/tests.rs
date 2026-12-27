@@ -2683,16 +2683,16 @@ fn sidebar_brand_and_omsoft_credit_present() {
         );
         assert!(rt.find("omsoft-link").is_some(), "{label}: omsoft link");
         assert!(
-            rt.find("brand-family").is_some(),
-            "{label}: RustyTerm family line"
+            rt.find("brand-family").is_none(),
+            "{label}: no family credit line in the rail"
         );
         let tree = tree_text(&rt);
         assert!(
-            tree.contains("Rustycorder mark"),
+            tree.contains("RustyCorder mark"),
             "{label}: mark has an accessible name"
         );
         assert!(
-            tree.contains("Rustycorder"),
+            tree.contains("RustyCorder"),
             "{label}: wordmark text in the tree"
         );
         assert!(
@@ -2704,10 +2704,12 @@ fn sidebar_brand_and_omsoft_credit_present() {
             "{label}: omsoft.com.mx link text in the footer"
         );
         assert!(
-            tree.contains("RustyTerm family"),
-            "{label}: family microcopy"
+            !tree.to_ascii_lowercase().contains("rustyterm"),
+            "{label}: no extra family credit anywhere in the home tree"
         );
         let json = rt.accessibility_json();
+        assert_eq!(json["role"], "window", "{label}: root is the window");
+        assert_eq!(json["name"], "RustyCorder", "{label}: window title");
         let sidebar = a11y_find(&json, "sidebar").expect("sidebar landmark");
         assert_eq!(
             sidebar["role"], "complementary",
@@ -2716,10 +2718,10 @@ fn sidebar_brand_and_omsoft_credit_present() {
         assert_eq!(sidebar["name"], "Sidebar", "{label}: rail landmark name");
         let mark = a11y_find(&json, "brand-mark").expect("brand mark node");
         assert_eq!(mark["role"], "image", "{label}: mark is an image");
-        assert_eq!(mark["name"], "Rustycorder mark", "{label}: mark name");
+        assert_eq!(mark["name"], "RustyCorder mark", "{label}: mark name");
         let wordmark = a11y_find(&json, "brand-wordmark").expect("wordmark node");
         assert_eq!(
-            wordmark["name"], "Rustycorder",
+            wordmark["name"], "RustyCorder",
             "{label}: wordmark a11y name"
         );
         let by = a11y_find(&json, "brand-by").expect("by OmSoft node");
@@ -2762,12 +2764,9 @@ fn sidebar_brand_and_omsoft_credit_present() {
                 .is_some_and(|n| n.contains("omsoft.com.mx")),
             "{label}: footer link name names the site"
         );
-        let family = a11y_find(&json, "brand-family").expect("family line node");
         assert!(
-            family["name"]
-                .as_str()
-                .is_some_and(|n| n.contains("RustyTerm family")),
-            "{label}: family microcopy is readable"
+            a11y_find(&json, "brand-family").is_none(),
+            "{label}: removed family key is gone"
         );
         // The footer link points at the omsoft.com.mx site.
         assert_eq!(OMSOFT_URL, "https://omsoft.com.mx");

@@ -1,4 +1,4 @@
-# Architecture — Rustycorder
+# Architecture — RustyCorder
 
 Status: seed architecture for v0.1. Items marked **[gate]** are confirmed by the M0 spikes; if a gate fails,
 record the outcome in the ADR and update this document in the same PR. Decisions live in `docs/adr/`.
@@ -319,10 +319,10 @@ Status: alpha 2 implementation (see `PLAN.md` M4 cards for evidence and the defe
 
 ## 11. Runtime layout, data directories, FFmpeg resolution
 
-- **Data dir:** installed → `%LOCALAPPDATA%\Rustycorder\` (`rustycorder.db`, `thumbnails/`, `logs/`).
+- **Data dir:** installed → `%LOCALAPPDATA%\RustyCorder\` (`rustycorder.db`, `thumbnails/`, `logs/`).
   Portable → `<exe_dir>\data\` when `portable.txt` exists beside the exe or a writable `data\` folder is next to
   it (shipped with the portable ZIP). `RUSTYCORDER_DATA_DIR` overrides for tests/dev only.
-- **Library root** (media): default `%USERPROFILE%\Videos\Rustycorder\` (`recordings/`, `screenshots/`,
+- **Library root** (media): default `%USERPROFILE%\Videos\RustyCorder\` (`recordings/`, `screenshots/`,
   `trash/`), configurable in Settings, stored in `settings`. Portable default: `<data_dir>\library\`. The DB
   stores library-relative paths; moving the library is a supported job that updates paths transactionally.
 - **Sidecars:** `ffmpeg.exe` + `ffprobe.exe` live in `ffmpeg/` next to the exe (portable ZIP + installer).

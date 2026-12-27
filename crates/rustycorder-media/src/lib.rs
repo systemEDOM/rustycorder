@@ -1,5 +1,5 @@
 #![deny(unsafe_code)]
-//! FFmpeg/FFprobe supervision, argument builders and parsers for Rustycorder.
+//! FFmpeg/FFprobe supervision, argument builders and parsers for RustyCorder.
 //!
 //! This crate owns everything between a capture/edit decision and an FFmpeg
 //! process: locating and version-checking the tools (`tools`), probing which

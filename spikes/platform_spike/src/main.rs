@@ -1,4 +1,4 @@
-//! M0 platform spike for Rustycorder: proves the Windows primitives that
+//! M0 platform spike for RustyCorder: proves the Windows primitives that
 //! `rustycorder-capture` / `rustycorder-media` will use.
 //!
 //! Sections:
@@ -60,7 +60,7 @@ type Res<T> = Result<T, Box<dyn std::error::Error>>;
 
 fn main() {
     let started = Instant::now();
-    println!("== Rustycorder M0 platform spike ==");
+    println!("== RustyCorder M0 platform spike ==");
 
     // Must run before any window/DC exists; every later section assumes physical pixels.
     let dpi = unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };

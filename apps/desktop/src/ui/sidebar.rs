@@ -1,8 +1,8 @@
-//! Sidebar shell, brand header, bottom status chip, footer omsoft.com.mx credit and the startup
+//! Sidebar shell, brand header, bottom status chip, footer omsoft.com.mx link and the startup
 //! failure banner.
 //!
 //! The rail is always brand navy (`t.sidebar()`) in both themes: white capture-loop mark,
-//! the "Rustycorder" wordmark with the small, subdued "by OmSoft" credit right beside it on
+//! the "RustyCorder" wordmark with the small, subdued "by OmSoft" credit right beside it on
 //! the same line, a compact descriptor, azure selected-row wash and tick, a sunken status
 //! chip whose dots stay semantic (recording red, paused amber), and a tiny "omsoft.com.mx"
 //! link in the footer.
@@ -144,11 +144,11 @@ pub fn sidebar(s: &AppState, t: &Palette) -> El {
         .child(sidebar_meta(s, t))
 }
 
-/// Rail header: white loop + bright-azure dot mark beside the "Rustycorder" wordmark
+/// Rail header: white loop + bright-azure dot mark beside the "RustyCorder" wordmark
 /// (Montserrat Bold), with the small, subdued "by OmSoft" credit on the wordmark's own
-/// baseline right beside it and the compact descriptor underneath. The 232 pt rail leaves
-/// 204 pt of content width: mark (30) + gap (6) + wordmark (~100) + gap (4) + credit (~60)
-/// fits on one row at the natural type size, so the credit never wraps into its own line.
+/// baseline right beside it and the compact descriptor underneath. The 240 pt rail leaves
+/// 212 pt of content width: mark (30) + gap (6) + wordmark (~103) + gap (4) + credit (~60)
+/// fits on one row at the natural type size with room to spare at the right padding.
 fn brand_header(t: &Palette) -> El {
     row()
         .key("brand")
@@ -166,7 +166,7 @@ fn brand_header(t: &Palette) -> El {
                         .items_baseline()
                         .gap(4.0)
                         .child(
-                            text("Rustycorder")
+                            text("RustyCorder")
                                 .key("brand-wordmark")
                                 .font(ts::BRAND)
                                 .color(t.text),
@@ -187,38 +187,30 @@ fn brand_header(t: &Palette) -> El {
         )
 }
 
-/// Footer credit: a tiny "omsoft.com.mx" link (opens the site in the default browser) above the
-/// subdued "RustyTerm family" line. The link text aligns with the rail's text column while its
-/// hit area and focus ring keep a little breathing room.
+/// Footer: the tiny "omsoft.com.mx" link (opens the site in the default browser). The link
+/// text aligns with the rail's text column while its hit area and focus ring keep a little
+/// breathing room.
 fn brand_credit(t: &Palette) -> El {
-    col()
+    row()
         .key("brand-credit")
         .w_full()
-        .gap(2.0)
+        .items_center()
         .mt(10.0)
         .child(
-            row().w_full().items_center().child(
-                el().key("omsoft-link")
-                    .href(OMSOFT_URL)
-                    .label("omsoft.com.mx — opens in your browser")
-                    .focusable(true)
-                    .ml(-3.0)
-                    .px(3.0)
-                    .py(1.0)
-                    .radius(3.0)
-                    .hover(t.hover)
-                    .press_fill(t.press)
-                    .cursor(Cursor::Pointer)
-                    .focus_ring(2.0, 1.0, t.focus_ring)
-                    .press_on_return()
-                    .child(text(OMSOFT_LABEL).font(ts::MONO_SMALL).color(t.focus_text)),
-            ),
-        )
-        .child(
-            text("RustyTerm family")
-                .key("brand-family")
-                .font(ts::CAPTION)
-                .color(t.text_muted),
+            el().key("omsoft-link")
+                .href(OMSOFT_URL)
+                .label("omsoft.com.mx — opens in your browser")
+                .focusable(true)
+                .ml(-3.0)
+                .px(3.0)
+                .py(1.0)
+                .radius(3.0)
+                .hover(t.hover)
+                .press_fill(t.press)
+                .cursor(Cursor::Pointer)
+                .focus_ring(2.0, 1.0, t.focus_ring)
+                .press_on_return()
+                .child(text(OMSOFT_LABEL).font(ts::MONO_SMALL).color(t.focus_text)),
         )
 }
 
@@ -234,7 +226,7 @@ fn sidebar_meta(s: &AppState, t: &Palette) -> El {
     };
     el().key("sidebar-meta")
         .w_full()
-        .mt(8.0)
+        .mt(6.0)
         .items_center()
         .child(line)
 }
@@ -289,7 +281,7 @@ pub fn boot_error_view(message: &str, t: &Palette) -> El {
                 .child(text("!").font(ts::TITLE).color(t.danger)),
         )
         .child(
-            text("Rustycorder couldn't open its data folder")
+            text("RustyCorder couldn't open its data folder")
                 .font(ts::TITLE)
                 .color(t.text),
         )

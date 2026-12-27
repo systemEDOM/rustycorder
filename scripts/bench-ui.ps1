@@ -1,16 +1,16 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    Reusable UI performance benchmark for the Rustycorder desktop app (live mode, isolated profile).
+    Reusable UI performance benchmark for the RustyCorder desktop app (live mode, isolated profile).
 
 .DESCRIPTION
-    Measures a Rustycorder release executable without touching the real user profile
-    (%LOCALAPPDATA%\Rustycorder, Videos\Rustycorder). Every launch gets a fresh RUSTYCORDER_DATA_DIR
+    Measures a RustyCorder release executable without touching the real user profile
+    (%LOCALAPPDATA%\RustyCorder, Videos\RustyCorder). Every launch gets a fresh RUSTYCORDER_DATA_DIR
     under <OutDir>\ui-data\<label>-<stamp>\... that is deleted afterwards.
 
     Metrics (all live mode: no RUSTYCORDER_DEMO, RUSTYCORDER_DEMO is forced to 0 for the child):
       1. Startup latency (Runs launches, fresh profile each): startup_window_ms = time from immediately
-         before Start-Process -PassThru until a visible top-level window titled "Rustycorder" exists;
+         before Start-Process -PassThru until a visible top-level window titled "RustyCorder" exists;
          startup_paint_ms = time until a PrintWindow(hwnd, hdc, PW_RENDERFULLCONTENT=2) capture is
          non-blank (>5% pixels with max(R,G,B) > 8 AND PNG encoding > 20000 bytes). One unrecorded
          warm-up launch runs first when Runs > 1 (cold first launch is recorded separately).
@@ -35,7 +35,7 @@
       <OutDir>\<label>-bench.log           transcript of this run
 
 .PARAMETER Exe
-    Path to the Rustycorder executable to measure (absolute, or relative to the repo root / current dir).
+    Path to the RustyCorder executable to measure (absolute, or relative to the repo root / current dir).
 
 .PARAMETER Label
     Result label used in file names, e.g. "baseline" or "optimized". [A-Za-z0-9._-]+ only.
@@ -81,7 +81,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $script:Schema = 'rustycorder-ui-bench/1'
-$script:WindowTitle = 'Rustycorder'
+$script:WindowTitle = 'RustyCorder'
 $script:StartupTimeoutMs = 15000
 $script:NavGapMs = 120
 $script:PngBytesThreshold = 20000
@@ -1681,12 +1681,12 @@ try {
         }
     }
 
-    Write-Log ("Rustycorder UI bench '{0}' | exe={1}" -f $Label, $script:ExePath)
+    Write-Log ("RustyCorder UI bench '{0}' | exe={1}" -f $Label, $script:ExePath)
     Write-Log ("PS {0} ({1}), {2} logical cores, interactive={3}" -f $PSVersionTable.PSVersion, $PSVersionTable.PSEdition, $script:LogicalCores, [Environment]::UserInteractive)
 
     # --- safety snapshot of real profile paths (never touched by this script)
-    $localAppDataDir = Join-Path $env:LOCALAPPDATA 'Rustycorder'
-    $videosDir = Join-Path (Join-Path $env:USERPROFILE 'Videos') 'Rustycorder'
+    $localAppDataDir = Join-Path $env:LOCALAPPDATA 'RustyCorder'
+    $videosDir = Join-Path (Join-Path $env:USERPROFILE 'Videos') 'RustyCorder'
     $safety = [ordered]@{
         localappdata_profile_path = $localAppDataDir
         localappdata_profile_exists_before = (Test-Path -LiteralPath $localAppDataDir)
@@ -1862,7 +1862,7 @@ try {
         }
         methodology = [ordered]@{
             mode = 'live (RUSTYCORDER_DEMO forced to 0), empty isolated RUSTYCORDER_DATA_DIR per launch'
-            startup_window_ms = 'Stopwatch started immediately before Start-Process -PassThru until a visible, unowned top-level window of the process titled "Rustycorder" exists (EnumWindows poll with spin-wait; no Process.MainWindowHandle cache).'
+            startup_window_ms = 'Stopwatch started immediately before Start-Process -PassThru until a visible, unowned top-level window of the process titled "RustyCorder" exists (EnumWindows poll with spin-wait; no Process.MainWindowHandle cache).'
             startup_paint_ms = 'Same stopwatch origin until a PrintWindow(hwnd, hdc, 2) capture has >5% pixels with max(R,G,B) > 8; the same frame is PNG-encoded to confirm >20000 bytes. Poll cadence is the raw PrintWindow+scan cost (~20-25 ms).'
             warmup = 'When Runs > 1 one extra unrecorded launch runs first (fresh profile, held 600 ms after paint); its timings are stored under startup.warmup and excluded from stats. Runs = 1 measures a first launch.'
             idle = 'Separate launch; settle = SettleMs after first paint; samples at t = 0..IdleSeconds every 1 s. MB = MiB (1048576 bytes). WorkingSet64/PrivateMemorySize64/PeakWorkingSet64/Threads.Count/HandleCount from the process. CPU = process TotalProcessorTime delta / window wall time (single-core %; can exceed 100 on multi-threaded bursts), total % = single / logical cores.'
@@ -1942,7 +1942,7 @@ if ($finalResult) {
     $w = [System.Globalization.CultureInfo]::InvariantCulture
 
     Write-Host ''
-    Write-Host ("================ Rustycorder UI benchmark: {0} ================" -f $r.label)
+    Write-Host ("================ RustyCorder UI benchmark: {0} ================" -f $r.label)
     Write-Host ("exe        : {0}" -f $envInfo.exe.path)
     Write-Host ("             {0} MB ({1} bytes), sha256 {2}" -f $envInfo.exe.mb, $envInfo.exe.bytes, $envInfo.exe.sha256)
     Write-Host ("host       : {0} | {1}C/{2}T | {3} GB | {4} (build {5})" -f $envInfo.cpu, $envInfo.physical_cores, $envInfo.logical_cores, $envInfo.memory_gb, $envInfo.os, $envInfo.os_build)

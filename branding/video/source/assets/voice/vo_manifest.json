@@ -7,7 +7,7 @@
   "lines": [
     {
       "file": "vo_1_open.wav",
-      "text": "Rustycorder: local-first capture for Windows.",
+      "text": "RustyCorder: local-first capture for Windows.",
       "cue_s": 0.42,
       "cue_ns": 420000000,
       "duration_s": 2.53,

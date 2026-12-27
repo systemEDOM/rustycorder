@@ -1,4 +1,4 @@
-# Rustycorder architecture guardrails.
+# RustyCorder architecture guardrails.
 #
 # Best-effort static checks (NOT a sandbox):
 #  - dependency direction and allowlists per crate (docs/architecture.md §3)

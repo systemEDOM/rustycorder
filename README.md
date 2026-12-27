@@ -1,4 +1,4 @@
-# Rustycorder
+# RustyCorder
 
 **Local-first screen recorder, screenshot tool and lightweight video editor for Windows.** The fast,
 low-resource alternative to OBS Studio + ShareX for everyday capture: one hotkey for a screenshot or a
@@ -9,30 +9,33 @@ no telemetry.
 > pause/resume segments, WASAPI microphone + system-audio loopback, crash recovery, SQLite library),
 > the Rune desktop UI with **region freeze picker, screenshot clipboard copy, projects, editor
 > (trim/cut, crop, camera placement, volume, frame preview, export)**, **`.rcproj` bundle export/import**,
-> the **"Navy & Azure" brand identity** (always-navy sidebar with "Rustycorder by OmSoft", OS-following
+> the **"Navy & Azure" brand identity** (always-navy sidebar with "RustyCorder by OmSoft", OS-following
 > Noche/Día light–dark themes, Montserrat typography, original app icon/logo in [`branding/`](branding/))
 > and the headless CLI are implemented and tested on Windows 11 — see [`PLAN.md`](PLAN.md) for the board
 > + evidence. Tray icon, global hotkeys, recording HUD, per-display OS overlays, webcam recording and
 > auto-update (M6) are the remaining milestones.
 
-![Rustycorder home (dark)](docs/assets/home.png)
-![Rustycorder home (light)](docs/assets/home-light.png)
-![Rustycorder library](docs/assets/library.png)
-![Rustycorder editor](docs/assets/editor-trimmed.png)
-![Rustycorder bundle import](docs/assets/import-preview-light.png)
+**Download (Windows x64, `v0.1.0-alpha`):** [first public release](https://github.com/systemEDOM/rustycorder/releases/tag/v0.1.0-alpha) — per-user installer, portable ZIP (FFmpeg 9 bundled) or single exe.
+
+![RustyCorder home (dark)](docs/assets/home.png)
+![RustyCorder home (light)](docs/assets/home-light.png)
+![RustyCorder library](docs/assets/library.png)
+![RustyCorder editor](docs/assets/editor-trimmed.png)
+![RustyCorder bundle import](docs/assets/import-preview-light.png)
 
 *(Screenshots are deterministic headless renders of demo scenes with synthetic data.)*
 
-**Promo video (27.85 s, English voiceover + original score):** [`branding/video/rustycorder-promo.mp4`](branding/video/rustycorder-promo.mp4) — 1920×1080 at 60 fps, H.264 + AAC, 7.5 MiB. Film source, asset/voice generators and re-render steps live in [`branding/video/README.md`](branding/video/README.md); it stays under `branding/` only and is never compiled into the app or bundled in the portable ZIP/installer.
+**Promo video (27.85 s, English voiceover + original score):** [`branding/video/rustycorder-promo.mp4`](branding/video/rustycorder-promo.mp4) — 1920×1080 at 60 fps, H.264 + AAC, 7.48 MiB. Film source, asset/voice generators and re-render steps live in [`branding/video/README.md`](branding/video/README.md); it stays under `branding/` only and is never compiled into the app or bundled in the portable ZIP/installer.
 
-[![Rustycorder promo video](branding/video/poster.png)](branding/video/rustycorder-promo.mp4)
+[![RustyCorder promo video](branding/video/poster.png)](branding/video/rustycorder-promo.mp4)
 
 ## Features available now (alpha, this build)
 
-- **Brand & appearance** — original **"Navy & Azure"** identity in the RustyTerm family: the sidebar is
-  always brand navy (`Rustycorder` + small `by OmSoft` beside the wordmark, `omsoft.com.mx` link), while the
-  rest of the UI follows the Windows light/dark setting ([`Noche`/`Día` palettes](branding/brand-guide.md));
-  bundled Montserrat + JetBrains Mono; app icon/window icon/exe/installer from `branding/`.
+- **Brand & appearance** — original **"Navy & Azure"** identity (deep-blue, rounded-loop language inspired by
+  omsoft.com.mx): the sidebar is always brand navy (`RustyCorder` + small `by OmSoft` beside the wordmark,
+  small `omsoft.com.mx` footer link), while the rest of the UI follows the Windows light/dark setting
+  ([`Noche`/`Día` palettes](branding/brand-guide.md)); bundled Montserrat + JetBrains Mono; app icon/window
+  icon/exe/installer from `branding/`.
 - **Small & fast** — release exe **27.5 MiB** (−40 % vs alpha 2) on a lean Rune build (devtools and unused
   codecs/fonts compiled out, `opt-level = "s"`), GPU-first launch, **0 % idle CPU/GPU**, zero supervisor
   wakeups at rest, and no full-frame copy for region crops. On the reference laptop: ≈78 ms to window,

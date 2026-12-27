@@ -168,7 +168,7 @@ pub fn save_general(db: &mut Db, general: &GeneralSettings, now_ms: i64) -> Resu
 }
 
 /// Resolves the library root: stored setting when it is a usable absolute path, else the default
-/// from [`AppPaths`] (installed: `Videos\Rustycorder`; portable: `<data>\library`).
+/// from [`AppPaths`] (installed: `Videos\RustyCorder`; portable: `<data>\library`).
 pub fn resolve_library_root(db: &Db, paths: &AppPaths) -> Result<PathBuf, StoreError> {
     if let Some(json) = db.get_setting(KEY_LIBRARY_ROOT)?
         && let Ok(raw) = serde_json::from_str::<String>(&json)

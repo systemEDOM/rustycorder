@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Rustycorder are documented in this file. The format follows
+All notable changes to RustyCorder are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -34,7 +34,7 @@ All notable changes to Rustycorder are documented in this file. The format follo
   screenshot clipboard copy; system-audio toggle (Home + Settings); exports repository.
 - **Alpha 3:** "Navy & Azure" brand identity (`branding/` kit: original capture-loop mark, navy-squircle
   app icon PNG/ICO, lockups, brand guide, tokens, generator); always-navy sidebar with the mark,
-  `Rustycorder by OmSoft`, `omsoft.com.mx` link and `RustyTerm family`; OS-following Noche/Día content themes
+  `RustyCorder by OmSoft` and a small `omsoft.com.mx` footer link; OS-following Noche/Día content themes
   (`Palette::new(cx.system_dark())`); Montserrat 400–700 replaces Inter, JetBrains Mono trimmed to 500/700;
   `set_app_icon` window/taskbar icon + `build.rs` `.rsrc` exe icon + installer `SetupIconFile`; lean Rune
   feature set with `tooling`/devtools only in debug/test builds (`--no-default-features` release); release
@@ -46,5 +46,12 @@ All notable changes to Rustycorder are documented in this file. The format follo
   (`en-US-GuyNeural`) + original 112 BPM score with a driving rhythm section, mixed/mastered in Bloodshot
   (`MixGraph`) at −14 LUFS / −1.8 dBTP; poster, README, film source, generators and voice WAVs under
   `branding/video/`; not compiled or bundled.
+- **RustyCorder rename + first public release:** visible brand `Rustycorder` → **`RustyCorder`** (UI,
+  brand kit/wordmarks, snapshots, docs, promo video v3; technical ids, repo slug, exe and artifact
+  filenames stay lowercase); sidebar `RustyTerm family` line removed (footer keeps `omsoft.com.mx`); rail
+  232 → 240 pt; default data/library dirs renamed to `%LOCALAPPDATA%\RustyCorder` / `Videos\RustyCorder`;
+  `LICENSE-MIT` copyright → `RustyCorder contributors`; repo published at
+  `github.com/systemEDOM/rustycorder`; first pre-release `v0.1.0-alpha` with rebuilt installer/ZIP/exe
+  and `SHA256SUMS.txt`.
 
 [Unreleased]: https://github.com/systemEDOM/rustycorder/commits/main

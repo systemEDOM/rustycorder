@@ -1,11 +1,11 @@
-# Third-party components and licenses — Rustycorder
+# Third-party components and licenses — RustyCorder
 
-Rustycorder's own source is dual-licensed **MIT OR Apache-2.0** (see `LICENSE-MIT`, `LICENSE-APACHE`).
+RustyCorder's own source is dual-licensed **MIT OR Apache-2.0** (see `LICENSE-MIT`, `LICENSE-APACHE`).
 This file records the third-party components that ship with, or are required by, the app.
 
 ## FFmpeg (external executable — never linked)
 
-- **Role:** the media engine sidecar. Rustycorder resolves `ffmpeg.exe` + `ffprobe.exe` in this order:
+- **Role:** the media engine sidecar. RustyCorder resolves `ffmpeg.exe` + `ffprobe.exe` in this order:
   bundled `ffmpeg\` next to the executable → `ffmpeg.path` setting → `PATH`. It requires FFmpeg **9 or
   newer** (minimum enforced at runtime; `gfxcapture` filter + hardware encoder ladder verified on 9.0.2).
 - **How it is used:** spawned as separate child processes inside a Windows Job Object with argument
@@ -34,7 +34,7 @@ This file records the third-party components that ship with, or are required by,
 
 The OFL license texts travel with the portable ZIP and installer under `licenses/`. Rune's built-in Inter
 fallbacks and unused weights are not linked (Rune is built with `default-features = false` / `embedded-fonts`
-off); the brand artwork in `branding/` is original Rustycorder work (MIT OR Apache-2.0, inspired by the
+off); the brand artwork in `branding/` is original RustyCorder work (MIT OR Apache-2.0, inspired by the
 RustyTerm "Navy & Azure" family and omsoft.com.mx's deep-blue palette; no third-party trademark is included).
 
 ## UI framework

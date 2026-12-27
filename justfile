@@ -1,4 +1,4 @@
-# Rustycorder task runner. Every recipe is a plain cargo/powershell command so
+# RustyCorder task runner. Every recipe is a plain cargo/powershell command so
 # it works the same in PowerShell, cmd and sh. Run `just --list` to see recipes.
 # Policy lives in AGENTS.md; evidence rules in docs/testing.md.
 

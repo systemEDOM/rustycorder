@@ -6,7 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-description = "Rustycorder - local-first, open-source screen recorder, screenshot tool and lightweight editor"
+description = "RustyCorder - local-first, open-source screen recorder, screenshot tool and lightweight editor"
 publish = false
 
 [dependencies]

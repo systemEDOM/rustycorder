@@ -6,7 +6,7 @@
 
 ## Context
 
-Rustycorder needs a native Windows UI that can:
+RustyCorder needs a native Windows UI that can:
 
 - render a fast, custom-designed app (own tokens, bundled fonts, dark default + light theme) at 60/120 Hz;
 - show many thumbnails (library grid), images (frozen screen snapshots) and live/static video-ish surfaces

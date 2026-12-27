@@ -6,7 +6,7 @@
 
 ## Context
 
-Rustycorder is developed mostly by AI coding agents on a developer machine that also holds the owner's private
+RustyCorder is developed mostly by AI coding agents on a developer machine that also holds the owner's private
 files. The repo depends on a pre-1.0 git-pinned UI framework (Rune) and ships third-party binaries (FFmpeg).
 In 2026, community agent-skill marketplaces (e.g. skills.sh / ClawHub ecosystem) were found hosting malicious
 skills that exfiltrated credentials or injected instructions, and Rune itself is a fast-moving pre-release
@@ -53,7 +53,7 @@ agent permission could bring unreviewed code or instructions into the workflow.
    approval.
 3. `.opencode/opencode.jsonc` keeps an explicit least-privilege permission ruleset: deny pushes to `main`,
    force-pushes, `gh pr merge`, `gh release`, pipe-to-shell (`curl|irm|iwr|iex`), PowerShell `iex`, recursive
-   drive deletes, and reads of dotenv files or the real Rustycorder library paths. Permissions are friction,
+   drive deletes, and reads of dotenv files or the real RustyCorder library paths. Permissions are friction,
    not a sandbox; humans review diffs.
 4. Agents and tests never read or write the real library or run real capture hardware for automated checks;
    tests use temp dirs and synthetic fixtures.

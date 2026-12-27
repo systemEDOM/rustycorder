@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build the Rustycorder promo assets consumed by the Bloodshot film `rustycorder_promo`.
+"""Build the RustyCorder promo assets consumed by the Bloodshot film `rustycorder_promo`.
 
 Outputs (PNG) into --out (normally <bloodshot>/repo/assets/rustycorder):
   backdrop.png        1920x1080  "Navy & Azure" capture-loop plate: ink -> midnight -> navy
                                  gradient, azure/sky glows, subtle grid, cropped echoes of the
-                                 Rustycorder loop mark, viewfinder corner brackets and vignette.
+                                 RustyCorder loop mark, viewfinder corner brackets and vignette.
   glow.png            1024x1024  soft azure bloom with alpha (drawn drifting in the film).
   logo_horizontal.png           official dark lockup (branding/logo-dark.svg) rasterised at 2x
                                  on a transparent background, trimmed to ink + 8 px.
@@ -29,6 +29,7 @@ Requires Python 3 with Pillow and NumPy, and Chrome or Edge for the lockups.
 import argparse
 import glob
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -67,7 +68,7 @@ def mix(a, b, t):
 
 # ── Backdrop ───────────────────────────────────────────────────────────────────────────────────
 def loop_polylines(k, ox, oy):
-    """Sample the official Rustycorder loop path (64-unit grid) at scale k, offset (ox, oy).
+    """Sample the official RustyCorder loop path (64-unit grid) at scale k, offset (ox, oy).
 
     Path: M33 12 H25.5 A13.5 13.5 0 0 0 12 25.5 V38.5 A13.5 13.5 0 0 0 25.5 52 H38.5
           A13.5 13.5 0 0 0 52 38.5 V31  (round caps/joins) and the record dot at (46, 18) r 7.2.
@@ -150,7 +151,7 @@ def make_backdrop(out_path, W=1920, H=1080, seed=20261226):
     ga = cov * fade * 0.055
     img = composite(img, np.float32(255.0), ga)
 
-    # 4. Oversized capture-loop echoes of the Rustycorder mark (rounded frame loop with its open
+    # 4. Oversized capture-loop echoes of the RustyCorder mark (rounded frame loop with its open
     #    top-right corner and record dot), cropped by the plate edges. Original artwork geometry.
     echoes = [
         # (k, ox, oy, stroke_px, stroke_alpha, dot_alpha)  — hairline crops of the loop mark
@@ -292,6 +293,18 @@ def trim_logo(src_path, out_path, pad=8):
     print('logo', out_path, out.size, 'aspect %.4f' % (out.width / out.height))
 
 
+def svg_viewbox(path):
+    """(width, height) of an SVG's viewBox, read from the file so brand refreshes never stretch it."""
+    head = Path(path).read_text(encoding='utf-8')[:800]
+    m = re.search(r'viewBox="([0-9.\- ]+)"', head)
+    if not m:
+        raise RuntimeError(f'no viewBox in {path}')
+    parts = [float(v) for v in m.group(1).split()]
+    if len(parts) != 4 or parts[2] <= 0.0 or parts[3] <= 0.0:
+        raise RuntimeError(f'bad viewBox in {path}: {m.group(1)!r}')
+    return parts[2], parts[3]
+
+
 def make_logos(repo, out_dir, browser_arg):
     browser = find_browser(browser_arg)
     if not browser:
@@ -301,11 +314,12 @@ def make_logos(repo, out_dir, browser_arg):
         def uri(p):
             return Path(p).resolve().as_uri()
 
-        # Horizontal lockup: branding/logo-dark.svg (viewBox 1517.93 x 580.9) at 2x.
+        # Horizontal lockup: branding/logo-dark.svg rasterised at 2x of its own viewBox.
         for src in ('logo-dark.svg', 'logo-mark-dark.svg', 'wordmark-dark.svg'):
             if not (brand / src).is_file():
                 raise RuntimeError(f'missing brand artwork: {brand / src}')
-        w, h = 3036, 1162
+        vb_w, vb_h = svg_viewbox(brand / 'logo-dark.svg')
+        w, h = int(round(vb_w * 2.0)), int(round(vb_h * 2.0))
         html = (f'<!doctype html><html><head><meta charset="utf-8"><style>html,body{{margin:0;padding:0;'
                 f'background:transparent;overflow:hidden}}img{{display:block;width:{w}px;height:{h}px}}'
                 f'</style></head><body><img src="{uri(brand / "logo-dark.svg")}"></body></html>')
@@ -315,7 +329,9 @@ def make_logos(repo, out_dir, browser_arg):
         headless_shot(browser, hp.as_uri(), (w, h), raw_h, work)
         trim_logo(raw_h, os.path.join(out_dir, 'logo_horizontal.png'))
 
-        # Vertical lockup: official symbol above the official wordmark (both dark-surface art).
+        # Vertical lockup: official symbol above the official wordmark (both dark-surface art);
+        # the wordmark keeps its true aspect from wordmark-dark.svg's own viewBox.
+        wm_w, wm_h = svg_viewbox(brand / 'wordmark-dark.svg')
         W2, H2 = 960, 520
         html = (
             '<!doctype html><html><head><meta charset="utf-8"><style>'
@@ -323,7 +339,7 @@ def make_logos(repo, out_dir, browser_arg):
             f'#stack{{width:{W2}px;height:{H2}px;display:flex;flex-direction:column;align-items:center;'
             'justify-content:center;gap:-10px}'
             f'#mk{{display:block;width:236px;height:236px}}'
-            f'#wm{{display:block;width:760px;height:{760 * 209.83 / 1108.97:.3f}px;margin-top:-6px}}'
+            f'#wm{{display:block;width:760px;height:{760 * wm_h / wm_w:.3f}px;margin-top:-6px}}'
             '</style></head><body><div id="stack">'
             f'<img id="mk" src="{uri(brand / "logo-mark-dark.svg")}">'
             f'<img id="wm" src="{uri(brand / "wordmark-dark.svg")}">'

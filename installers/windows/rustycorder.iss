@@ -1,14 +1,14 @@
-; Rustycorder - Windows x64 per-user installer (Inno Setup 6 or newer).
+; RustyCorder - Windows x64 per-user installer (Inno Setup 6 or newer).
 ;
 ; Built by scripts/package-windows.ps1 or the Release workflow:
 ;   ISCC.exe /DAppVersion=0.1.0 installers\windows\rustycorder.iss
 ; Output: ..\..\dist\rustycorder-<version>-windows-x64-setup.exe
 ;
 ; Design notes (docs/adr/0006):
-; - Per-user install under %LOCALAPPDATA%\Programs\Rustycorder (PrivilegesRequired=lowest),
+; - Per-user install under %LOCALAPPDATA%\Programs\RustyCorder (PrivilegesRequired=lowest),
 ;   so the executable directory is writable by the user (needed by the M6 self-updater).
 ; - Uninstall removes only the installed files and shortcuts. It never touches user data in
-;   %LOCALAPPDATA%\Rustycorder or the default library in %USERPROFILE%\Videos\Rustycorder.
+;   %LOCALAPPDATA%\RustyCorder or the default library in %USERPROFILE%\Videos\RustyCorder.
 ; - FFmpeg is bundled unmodified as separate executables in {app}\ffmpeg (never linked).
 ; - Silent install: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART (no elevation prompt).
 ;
@@ -19,9 +19,9 @@
   #define AppVersion "0.1.0"
 #endif
 
-#define AppName "Rustycorder"
+#define AppName "RustyCorder"
 #define AppExeName "rustycorder.exe"
-#define AppPublisher "Rustycorder contributors"
+#define AppPublisher "RustyCorder contributors"
 #define AppURL "https://github.com/systemEDOM/rustycorder"
 
 [Setup]
@@ -89,5 +89,5 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: deskto
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
-; No [UninstallDelete] entry: user data in %LOCALAPPDATA%\Rustycorder and the library
-; in %USERPROFILE%\Videos\Rustycorder are never removed by the uninstaller.
+; No [UninstallDelete] entry: user data in %LOCALAPPDATA%\RustyCorder and the library
+; in %USERPROFILE%\Videos\RustyCorder are never removed by the uninstaller.

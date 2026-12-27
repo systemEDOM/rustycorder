@@ -1,4 +1,4 @@
-# Performance — Rustycorder
+# Performance — RustyCorder
 
 Performance is a product requirement (see `AGENTS.md`). This file defines the budgets, the low-power rules
 every PR must respect, and how numbers are produced. Recorded baselines live in `docs/benchmarks.md`.

@@ -1,4 +1,4 @@
-# Testing and verification — Rustycorder
+# Testing and verification — RustyCorder
 
 No card is done until the evidence required by its change type exists. This file defines the layers, doubles,
 the verification matrix and the manual smoke checklist. Evidence goes into `PLAN.md` (`Evidence: <command> →
@@ -27,7 +27,7 @@ its logic is still covered at L1–L3 (classifiers, pure builders, fake backends
 - **Synthetic media** is generated at test time by FFmpeg into temp dirs (`testsrc2=size=320x240:rate=30`,
   `sine=frequency=440`). Never commit media blobs. `docs/assets/` only holds demo-scene screenshots (PNG).
 - **Temp dirs everywhere:** every test uses `tempfile::tempdir()` and `AppPaths::at(temp)`; nothing may read
-  `%LOCALAPPDATA%\Rustycorder`, `Videos\Rustycorder` or `%USERPROFILE%` real data. Tests that need a “clean
+  `%LOCALAPPDATA%\RustyCorder`, `Videos\RustyCorder` or `%USERPROFILE%` real data. Tests that need a “clean
   profile” create one in a temp dir.
 - **Fake time / IDs:** state machine and store tests pass explicit timestamps (`now_ms: i64`) instead of
   sleeping. Waits in tests use bounded polling with deadlines (e.g. `wait_until(2 s, cond)` every 10 ms) — no

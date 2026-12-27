@@ -1,4 +1,4 @@
-# UX spec and product flows — Rustycorder
+# UX spec and product flows — RustyCorder
 
 Companion to `docs/architecture.md` (how it is built) and `docs/data-formats.md` (what is stored). This file
 defines what the user sees and how the app should feel. Framework-independent: screens and tokens map onto
@@ -32,7 +32,7 @@ Tray icon: idle / recording (red dot) / paused (amber dot), tooltip shows state 
 ## 3. Screens
 
 ### 3.1 Inicio — Captura rápida (default)
-- Header: “Rustycorder” + state chip (`Listo`, `Grabando 00:42`, `Pausado`).
+- Header: “RustyCorder” + state chip (`Listo`, `Grabando 00:42`, `Pausado`).
 - **Capture cards (primary actions):**
   - **Grabar pantalla** — records the selected monitor (or the one under the mouse if it changed and
     “preguntar cada vez” is on; default = remembers last used).
@@ -99,7 +99,7 @@ Sections (left nav inside the screen or stacked):
 
 ### 3.6 Onboarding (first run)
 3 short steps in one window: (1) welcome + privacy line (todo local, sin cuenta); (2) choose library folder
-(default suggested) and show shortcuts; (3) done → “Abrir Rustycorder” / “Solo bandeja”. Records
+(default suggested) and show shortcuts; (3) done → “Abrir RustyCorder” / “Solo bandeja”. Records
 `onboarding.done`.
 
 ## 4. Overlays
@@ -157,7 +157,7 @@ Sections (left nav inside the screen or stacked):
 | Pausar/reanudar grabación | `Ctrl+Shift+P` | global |
 | Captura completa (guardar + copiar) | `Ctrl+Shift+S` | global |
 | Captura de región | `Ctrl+Shift+A` | global |
-| Abrir Rustycorder | none (tray) | global |
+| Abrir RustyCorder | none (tray) | global |
 | Navegar secciones | `Ctrl+1` … `Ctrl+4` | app |
 | Buscar en biblioteca | `Ctrl+F` | app |
 | Ajustes | `Ctrl+,` | app |
@@ -174,13 +174,13 @@ registerable. Registration failures are always shown, never silent.
 
 ## 7. Visual language ("Navy & Azure")
 
-Rustycorder shares the **Navy & Azure** visual family of RustyTerm (inspired by omsoft.com.mx's deep-blue,
+RustyCorder shares the **Navy & Azure** visual family of RustyTerm (inspired by omsoft.com.mx's deep-blue,
 rounded-loop language; all artwork is original). Source of truth: `branding/brand-guide.md`,
 `branding/tokens.json` and `apps/desktop/src/theme.rs`.
 
 - **Sidebar = brand constant.** The rail is always brand navy (`#003473`, white/sky text, bright-azure
-  accent) in both themes, showing the mark, `Rustycorder` with a small `by OmSoft` on the same baseline,
-  and a small `omsoft.com.mx` link plus `RustyTerm family` in the footer.
+  accent) in both themes, showing the mark, `RustyCorder` with a small `by OmSoft` on the same baseline,
+  and a small `omsoft.com.mx` link in the footer.
 - **Content = OS-following light/dark.** `Palette::new(cx.system_dark())` resolves **"Noche"** (dark) or
   **"Día"** (light); there is no in-app theme switch (follow the OS). Semantic tokens only in widgets.
 

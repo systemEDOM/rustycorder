@@ -6,7 +6,7 @@ param(
     [switch]$SkipLavfi
 )
 
-# Headless benchmark/smoke harness for Rustycorder (docs/performance.md §4).
+# Headless benchmark/smoke harness for RustyCorder (docs/performance.md §4).
 # Runs the release binary with --headless in an isolated data profile (target\bench) and records
 # the JSON summaries + wall times to target\bench\results.csv. It never touches the real profile.
 #

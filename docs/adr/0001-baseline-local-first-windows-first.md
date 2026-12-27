@@ -6,7 +6,7 @@
 
 ## Context
 
-Rustycorder is a new open-source project: a screen recorder, screenshot tool and lightweight editor for
+RustyCorder is a new open-source project: a screen recorder, screenshot tool and lightweight editor for
 Windows, built almost entirely by AI coding agents and steered by an owner who is new to Rust. The closest
 products are OBS Studio (powerful, heavy, project/scene-oriented) and ShareX (quick capture, Windows-first),
 plus Midulive-style simple recorders. The product must feel instant for "just record my screen" or "just grab

@@ -17,9 +17,9 @@ use crate::state::{AppState, KindFilter, Screen};
 pub const DEMO_NOW_MS: i64 = 1_797_000_000_000;
 
 /// Synthetic library root shown on the Settings screen in demo mode.
-const DEMO_LIBRARY_ROOT: &str = r"C:\Users\demo\Videos\Rustycorder";
+const DEMO_LIBRARY_ROOT: &str = r"C:\Users\demo\Videos\RustyCorder";
 /// Synthetic data folder shown on the Settings screen in demo mode.
-const DEMO_DATA_ROOT: &str = r"C:\Users\demo\AppData\Local\Rustycorder";
+const DEMO_DATA_ROOT: &str = r"C:\Users\demo\AppData\Local\RustyCorder";
 
 fn monitor(index: u32, name: &str, x: i32, width: u32, height: u32, primary: bool) -> MonitorRef {
     MonitorRef {

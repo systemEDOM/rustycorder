@@ -3,7 +3,7 @@ name: rustycorder-media
 description: Rules for the FFmpeg/audio recording pipeline - safe process spawning in a Job Object, argv-only builders, ddagrab capture and encoder ladder, WASAPI PCM named pipes, pause-as-segments, untrusted media handling, and how to test and benchmark media changes.
 ---
 
-# Rustycorder media pipeline (FFmpeg + WASAPI)
+# RustyCorder media pipeline (FFmpeg + WASAPI)
 
 Repo-owned skill. Self-contained. Canonical sources: `docs/architecture.md` §6–§9, `docs/data-formats.md`,
 `docs/performance.md`, `docs/security.md` §3, ADR-0003. The gate decisions from M0-S1..S5 override any detail

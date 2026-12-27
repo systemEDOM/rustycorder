@@ -1,4 +1,4 @@
-# Data formats — Rustycorder
+# Data formats — RustyCorder
 
 Canonical definitions for the on-disk library, SQLite schema, EDL, presets, bundle format and import rules.
 Changing anything here means updating this file and adding/altering migrations in the same PR. Format versions
@@ -9,13 +9,13 @@ compatibility window.
 
 ```
 Installed                              Portable (portable.txt beside exe, or writable data\ beside exe)
-%LOCALAPPDATA%\Rustycorder\            <exe_dir>\data\
+%LOCALAPPDATA%\RustyCorder\            <exe_dir>\data\
   rustycorder.db  (+ -wal, -shm)         rustycorder.db
   thumbnails\                            thumbnails\
   logs\rustycorder.log                   logs\rustycorder.log
   updater-state.json (M6)                updater-state.json (M6)
 
-Library root (default %USERPROFILE%\Videos\Rustycorder; portable default <data_dir>\library; user-configurable)
+Library root (default %USERPROFILE%\Videos\RustyCorder; portable default <data_dir>\library; user-configurable)
   recordings\<asset-id>\<slug>.mp4        final shareable recording (H.264/AAC, +faststart)
   recordings\<asset-id>\work\seg-0001.mkv working segments kept for editing / recovery
   recordings\<asset-id>\work\cam.mkv      webcam track when recorded separately

@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! SQLite library store for Rustycorder.
+//! SQLite library store for RustyCorder.
 //!
 //! Owns the single `rusqlite::Connection` behind [`Db`]: embedded migrations
 //! (`migrations/0001_init.sql`, guarded by `PRAGMA user_version`), repositories

@@ -1,4 +1,4 @@
-//! Rustycorder brand artwork for the UI: the vector **capture loop** mark drawn with Rune
+//! RustyCorder brand artwork for the UI: the vector **capture loop** mark drawn with Rune
 //! `Shape` strokes (`El::stroke_svg`, no image memory) and the fixed brand colours.
 //!
 //! Geometry matches `branding/tools/generate_brand.py` (64-unit grid): a rounded frame loop
@@ -32,9 +32,9 @@ const DOT_R: f32 = 7.2;
 /// mark exactly like the loop stroke.
 const MARK_DOT: &str = "M46 18 h0.01";
 
-/// The Rustycorder mark at `size` points: a frame loop in `loop_color` with the record dot in
+/// The RustyCorder mark at `size` points: a frame loop in `loop_color` with the record dot in
 /// `dot_color` in its open top-right corner (64-unit grid geometry scaled to `size`).
-/// Labelled as an image ("Rustycorder mark"); callers add the key.
+/// Labelled as an image ("RustyCorder mark"); callers add the key.
 #[must_use]
 pub fn mark(loop_color: Color, dot_color: Color, size: f32) -> El {
     let k = size / 64.0;
@@ -45,7 +45,7 @@ pub fn mark(loop_color: Color, dot_color: Color, size: f32) -> El {
     canvas(shape)
         .size(size, size)
         .role("img")
-        .label("Rustycorder mark")
+        .label("RustyCorder mark")
 }
 
 /// The mark as used on the brand-navy rail: white loop + bright-azure record dot.

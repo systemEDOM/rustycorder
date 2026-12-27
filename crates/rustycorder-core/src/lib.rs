@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! Pure domain types for Rustycorder. No I/O, no OS APIs, no UI.
+//! Pure domain types for RustyCorder. No I/O, no OS APIs, no UI.
 //!
 //! Everything in this crate is deterministic and testable without hardware:
 //! identifiers, time, monitor/capture plans, the recording state machine and

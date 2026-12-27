@@ -41,7 +41,7 @@
       "rect": [
         0.0,
         0.0,
-        232.0,
+        240.0,
         720.0
       ],
       "opacity": 1.0,
@@ -67,7 +67,7 @@
       "rect": [
         14.0,
         20.0,
-        204.0,
+        212.0,
         39.0
       ],
       "opacity": 1.0,
@@ -107,7 +107,7 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "brand-mark",
-      "label": "Rustycorder mark"
+      "label": "RustyCorder mark"
     },
     {
       "path": "app-root/sidebar/brand/#1",
@@ -115,7 +115,7 @@
       "rect": [
         50.0,
         20.0,
-        163.39,
+        165.65,
         39.0
       ],
       "opacity": 1.0,
@@ -138,7 +138,7 @@
       "rect": [
         50.0,
         20.0,
-        163.39,
+        165.65,
         22.0
       ],
       "opacity": 1.0,
@@ -162,7 +162,7 @@
       "rect": [
         50.0,
         20.0,
-        99.82,
+        102.08,
         22.0
       ],
       "opacity": 1.0,
@@ -178,7 +178,7 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "brand-wordmark",
-      "text": "Rustycorder",
+      "text": "RustyCorder",
       "color": "#f2f7ffff",
       "textStyle": {
         "size": 16.0,
@@ -189,14 +189,14 @@
         "family": "Montserrat"
       },
       "textSize": [
-        99.82,
+        102.08,
         22.0
       ],
       "baseline": 36.5,
       "inkBounds": [
         50.0,
         20.0,
-        99.82,
+        102.07,
         22.0
       ]
     },
@@ -204,7 +204,7 @@
       "path": "app-root/sidebar/brand/#1/brand-line/brand-by",
       "role": "text",
       "rect": [
-        153.82,
+        156.08,
         25.5,
         59.57,
         15.0
@@ -238,7 +238,7 @@
       ],
       "baseline": 36.5,
       "inkBounds": [
-        153.82,
+        156.08,
         25.5,
         59.57,
         15.0
@@ -250,7 +250,7 @@
       "rect": [
         50.0,
         42.0,
-        163.39,
+        165.65,
         17.0
       ],
       "opacity": 1.0,
@@ -294,7 +294,7 @@
       "rect": [
         14.0,
         77.0,
-        204.0,
+        212.0,
         164.0
       ],
       "opacity": 1.0,
@@ -318,7 +318,7 @@
       "rect": [
         14.0,
         77.0,
-        204.0,
+        212.0,
         38.0
       ],
       "opacity": 1.0,
@@ -452,7 +452,7 @@
       "rect": [
         14.0,
         119.0,
-        204.0,
+        212.0,
         38.0
       ],
       "opacity": 1.0,
@@ -586,7 +586,7 @@
       "rect": [
         14.0,
         161.0,
-        204.0,
+        212.0,
         38.0
       ],
       "opacity": 1.0,
@@ -720,7 +720,7 @@
       "rect": [
         14.0,
         203.0,
-        204.0,
+        212.0,
         38.0
       ],
       "opacity": 1.0,
@@ -854,8 +854,8 @@
       "rect": [
         14.0,
         241.0,
-        204.0,
-        356.0
+        212.0,
+        377.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -875,8 +875,8 @@
       "role": "group",
       "rect": [
         14.0,
-        597.0,
-        204.0,
+        618.0,
+        212.0,
         38.0
       ],
       "opacity": 1.0,
@@ -892,15 +892,15 @@
       "loopPhase": null,
       "fill": "#00214dff",
       "borderColor": "#c9deff24",
-      "baseline": 620.0
+      "baseline": 641.0
     },
     {
       "path": "app-root/sidebar/#3/status-chip",
       "role": "group",
       "rect": [
         26.0,
-        607.0,
-        180.0,
+        628.0,
+        188.0,
         18.0
       ],
       "opacity": 1.0,
@@ -916,14 +916,14 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "status-chip",
-      "baseline": 620.0
+      "baseline": 641.0
     },
     {
       "path": "app-root/sidebar/#3/status-chip/#0",
       "role": "group",
       "rect": [
         26.0,
-        612.0,
+        633.0,
         8.0,
         8.0
       ],
@@ -945,7 +945,7 @@
       "role": "text",
       "rect": [
         42.0,
-        607.0,
+        628.0,
         24.48,
         18.0
       ],
@@ -975,10 +975,10 @@
         24.48,
         18.0
       ],
-      "baseline": 620.5,
+      "baseline": 641.5,
       "inkBounds": [
         42.0,
-        607.0,
+        628.0,
         24.48,
         18.0
       ]
@@ -988,8 +988,8 @@
       "role": "group",
       "rect": [
         74.48,
-        616.0,
-        131.52,
+        637.0,
+        139.52,
         0.0
       ],
       "opacity": 1.0,
@@ -1010,32 +1010,8 @@
       "role": "group",
       "rect": [
         14.0,
-        645.0,
-        204.0,
-        36.0
-      ],
-      "opacity": 1.0,
-      "layerOpacity": 1.0,
-      "scale": 1.0,
-      "blur": 0.0,
-      "backdropBlur": 0.0,
-      "radius": 0.0,
-      "focusable": false,
-      "focused": false,
-      "focusVisible": false,
-      "inert": false,
-      "loopPhase": null,
-      "fill": "#00000000",
-      "key": "brand-credit",
-      "baseline": 657.0
-    },
-    {
-      "path": "app-root/sidebar/brand-credit/#0",
-      "role": "group",
-      "rect": [
-        14.0,
-        645.0,
-        204.0,
+        666.0,
+        212.0,
         17.0
       ],
       "opacity": 1.0,
@@ -1050,14 +1026,15 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 657.0
+      "key": "brand-credit",
+      "baseline": 678.0
     },
     {
-      "path": "app-root/sidebar/brand-credit/#0/omsoft-link",
+      "path": "app-root/sidebar/brand-credit/omsoft-link",
       "role": "link",
       "rect": [
         11.0,
-        645.0,
+        666.0,
         91.8,
         17.0
       ],
@@ -1075,14 +1052,14 @@
       "fill": "#00000000",
       "key": "omsoft-link",
       "label": "omsoft.com.mx — opens in your browser",
-      "baseline": 657.0
+      "baseline": 678.0
     },
     {
-      "path": "app-root/sidebar/brand-credit/#0/omsoft-link/#0",
+      "path": "app-root/sidebar/brand-credit/omsoft-link/#0",
       "role": "text",
       "rect": [
         14.0,
-        646.0,
+        667.0,
         85.8,
         15.0
       ],
@@ -1112,56 +1089,12 @@
         85.8,
         15.0
       ],
-      "baseline": 657.0,
+      "baseline": 678.0,
       "inkBounds": [
         14.0,
-        646.0,
+        667.0,
         85.8,
         15.0
-      ]
-    },
-    {
-      "path": "app-root/sidebar/brand-credit/brand-family",
-      "role": "text",
-      "rect": [
-        14.0,
-        664.0,
-        204.0,
-        17.0
-      ],
-      "opacity": 1.0,
-      "layerOpacity": 1.0,
-      "scale": 1.0,
-      "blur": 0.0,
-      "backdropBlur": 0.0,
-      "radius": 0.0,
-      "focusable": false,
-      "focused": false,
-      "focusVisible": false,
-      "inert": false,
-      "loopPhase": null,
-      "fill": "#00000000",
-      "key": "brand-family",
-      "text": "RustyTerm family",
-      "color": "#a9c8f5ff",
-      "textStyle": {
-        "size": 12.0,
-        "weight": 400.0,
-        "lineHeight": 17.0,
-        "tracking": 0.0,
-        "italic": false,
-        "family": "Montserrat"
-      },
-      "textSize": [
-        104.07,
-        17.0
-      ],
-      "baseline": 676.5,
-      "inkBounds": [
-        14.0,
-        664.0,
-        104.06,
-        17.0
       ]
     },
     {
@@ -1170,7 +1103,7 @@
       "rect": [
         14.0,
         689.0,
-        204.0,
+        212.0,
         17.0
       ],
       "opacity": 1.0,
@@ -1235,9 +1168,9 @@
       "path": "app-root/screen-home",
       "role": "group",
       "rect": [
-        232.0,
+        240.0,
         0.0,
-        888.0,
+        880.0,
         720.0
       ],
       "opacity": 1.0,
@@ -1260,9 +1193,9 @@
       "path": "app-root/screen-home/page-body",
       "role": "group",
       "rect": [
-        232.0,
+        240.0,
         0.0,
-        888.0,
+        880.0,
         609.0
       ],
       "opacity": 1.0,
@@ -1284,9 +1217,9 @@
       "path": "app-root/screen-home/page-body/home-content",
       "role": "group",
       "rect": [
-        264.0,
+        272.0,
         32.0,
-        824.0,
+        816.0,
         545.0
       ],
       "opacity": 1.0,
@@ -1308,9 +1241,9 @@
       "path": "app-root/screen-home/page-body/home-content/#0",
       "role": "group",
       "rect": [
-        264.0,
+        272.0,
         32.0,
-        824.0,
+        816.0,
         60.0
       ],
       "opacity": 1.0,
@@ -1331,9 +1264,9 @@
       "path": "app-root/screen-home/page-body/home-content/#0/#0",
       "role": "text",
       "rect": [
-        264.0,
+        272.0,
         32.0,
-        824.0,
+        816.0,
         34.0
       ],
       "opacity": 1.0,
@@ -1364,7 +1297,7 @@
       ],
       "baseline": 59.0,
       "inkBounds": [
-        264.0,
+        272.0,
         32.0,
         115.81,
         34.0
@@ -1374,9 +1307,9 @@
       "path": "app-root/screen-home/page-body/home-content/#0/#1",
       "role": "text",
       "rect": [
-        264.0,
+        272.0,
         72.0,
-        824.0,
+        816.0,
         20.0
       ],
       "opacity": 1.0,
@@ -1407,7 +1340,7 @@
       ],
       "baseline": 87.0,
       "inkBounds": [
-        264.0,
+        272.0,
         72.0,
         522.3,
         20.0
@@ -1417,9 +1350,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1",
       "role": "group",
       "rect": [
-        264.0,
+        272.0,
         116.0,
-        824.0,
+        816.0,
         230.0
       ],
       "opacity": 1.0,
@@ -1440,9 +1373,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards",
       "role": "group",
       "rect": [
-        264.0,
+        272.0,
         116.0,
-        824.0,
+        816.0,
         152.0
       ],
       "opacity": 1.0,
@@ -1464,9 +1397,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/record-primary",
       "role": "button",
       "rect": [
-        264.0,
+        272.0,
         116.0,
-        404.0,
+        400.0,
         152.0
       ],
       "opacity": 1.0,
@@ -1490,7 +1423,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/record-primary/#0",
       "role": "group",
       "rect": [
-        284.0,
+        292.0,
         166.0,
         52.0,
         52.0
@@ -1513,7 +1446,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/record-primary/#0/#0",
       "role": "group",
       "rect": [
-        302.0,
+        310.0,
         184.0,
         16.0,
         16.0
@@ -1535,9 +1468,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/record-primary/#1",
       "role": "group",
       "rect": [
-        352.0,
+        360.0,
         158.0,
-        296.0,
+        292.0,
         68.0
       ],
       "opacity": 1.0,
@@ -1558,9 +1491,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/record-primary/#1/#0",
       "role": "group",
       "rect": [
-        352.0,
+        360.0,
         158.0,
-        296.0,
+        292.0,
         26.0
       ],
       "opacity": 1.0,
@@ -1581,7 +1514,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/record-primary/#1/#0/#0",
       "role": "text",
       "rect": [
-        352.0,
+        360.0,
         158.0,
         146.28,
         26.0
@@ -1614,7 +1547,7 @@
       ],
       "baseline": 178.0,
       "inkBounds": [
-        352.0,
+        360.0,
         158.0,
         146.28,
         26.0
@@ -1624,7 +1557,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/record-primary/#1/#0/#1",
       "role": "group",
       "rect": [
-        554.8,
+        558.8,
         160.5,
         93.2,
         21.0
@@ -1648,7 +1581,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/record-primary/#1/#0/#1/#0",
       "role": "text",
       "rect": [
-        561.8,
+        565.8,
         163.5,
         79.2,
         15.0
@@ -1681,7 +1614,7 @@
       ],
       "baseline": 174.5,
       "inkBounds": [
-        561.8,
+        565.8,
         163.5,
         79.2,
         15.0
@@ -1691,9 +1624,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/record-primary/#1/#1",
       "role": "text",
       "rect": [
-        352.0,
+        360.0,
         190.0,
-        296.0,
+        292.0,
         36.0
       ],
       "opacity": 1.0,
@@ -1724,7 +1657,7 @@
       ],
       "baseline": 203.5,
       "inkBounds": [
-        352.0,
+        360.0,
         190.0,
         291.88,
         36.0
@@ -1734,9 +1667,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/screenshot-primary",
       "role": "button",
       "rect": [
-        684.0,
+        688.0,
         116.0,
-        404.0,
+        400.0,
         152.0
       ],
       "opacity": 1.0,
@@ -1760,7 +1693,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/screenshot-primary/#0",
       "role": "group",
       "rect": [
-        704.0,
+        708.0,
         166.0,
         52.0,
         52.0
@@ -1784,7 +1717,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/screenshot-primary/#0/#0",
       "role": "group",
       "rect": [
-        717.0,
+        721.0,
         183.0,
         26.0,
         18.0
@@ -1808,7 +1741,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/screenshot-primary/#0/#0/#0",
       "role": "group",
       "rect": [
-        726.0,
+        730.0,
         188.0,
         8.0,
         8.0
@@ -1830,9 +1763,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/screenshot-primary/#1",
       "role": "group",
       "rect": [
-        772.0,
+        776.0,
         158.0,
-        296.0,
+        292.0,
         68.0
       ],
       "opacity": 1.0,
@@ -1853,9 +1786,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/screenshot-primary/#1/#0",
       "role": "group",
       "rect": [
-        772.0,
+        776.0,
         158.0,
-        296.0,
+        292.0,
         26.0
       ],
       "opacity": 1.0,
@@ -1876,7 +1809,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/screenshot-primary/#1/#0/#0",
       "role": "text",
       "rect": [
-        772.0,
+        776.0,
         158.0,
         166.46,
         26.0
@@ -1909,7 +1842,7 @@
       ],
       "baseline": 178.0,
       "inkBounds": [
-        772.0,
+        776.0,
         158.0,
         166.46,
         26.0
@@ -1986,9 +1919,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/capture-cards/screenshot-primary/#1/#1",
       "role": "text",
       "rect": [
-        772.0,
+        776.0,
         190.0,
-        296.0,
+        292.0,
         36.0
       ],
       "opacity": 1.0,
@@ -2019,7 +1952,7 @@
       ],
       "baseline": 203.5,
       "inkBounds": [
-        772.0,
+        776.0,
         190.0,
         274.66,
         36.0
@@ -2029,9 +1962,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards",
       "role": "group",
       "rect": [
-        264.0,
+        272.0,
         280.0,
-        824.0,
+        816.0,
         66.0
       ],
       "opacity": 1.0,
@@ -2053,9 +1986,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/record-region",
       "role": "button",
       "rect": [
-        264.0,
+        272.0,
         280.0,
-        404.0,
+        400.0,
         66.0
       ],
       "opacity": 1.0,
@@ -2079,7 +2012,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/record-region/#0",
       "role": "group",
       "rect": [
-        278.0,
+        286.0,
         295.0,
         36.0,
         36.0
@@ -2102,7 +2035,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/record-region/#0/#0",
       "role": "group",
       "rect": [
-        287.0,
+        295.0,
         306.5,
         18.0,
         13.0
@@ -2126,7 +2059,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/record-region/#0/#0/#0",
       "role": "group",
       "rect": [
-        293.0,
+        301.0,
         310.0,
         6.0,
         6.0
@@ -2148,9 +2081,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/record-region/#1",
       "role": "group",
       "rect": [
-        326.0,
+        334.0,
         292.5,
-        328.0,
+        324.0,
         41.0
       ],
       "opacity": 1.0,
@@ -2171,9 +2104,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/record-region/#1/#0",
       "role": "text",
       "rect": [
-        326.0,
+        334.0,
         292.5,
-        328.0,
+        324.0,
         22.0
       ],
       "opacity": 1.0,
@@ -2204,7 +2137,7 @@
       ],
       "baseline": 309.0,
       "inkBounds": [
-        326.0,
+        334.0,
         292.5,
         116.62,
         22.0
@@ -2214,9 +2147,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/record-region/#1/#1",
       "role": "text",
       "rect": [
-        326.0,
+        334.0,
         316.5,
-        328.0,
+        324.0,
         17.0
       ],
       "opacity": 1.0,
@@ -2247,7 +2180,7 @@
       ],
       "baseline": 329.0,
       "inkBounds": [
-        326.0,
+        334.0,
         316.5,
         174.0,
         17.0
@@ -2258,9 +2191,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/screenshot-region",
       "role": "button",
       "rect": [
-        684.0,
+        688.0,
         280.0,
-        404.0,
+        400.0,
         66.0
       ],
       "opacity": 1.0,
@@ -2284,7 +2217,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/screenshot-region/#0",
       "role": "group",
       "rect": [
-        698.0,
+        702.0,
         295.0,
         36.0,
         36.0
@@ -2307,7 +2240,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/screenshot-region/#0/#0",
       "role": "group",
       "rect": [
-        707.0,
+        711.0,
         306.5,
         18.0,
         13.0
@@ -2331,7 +2264,7 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/screenshot-region/#0/#0/#0",
       "role": "group",
       "rect": [
-        713.0,
+        717.0,
         310.0,
         6.0,
         6.0
@@ -2353,9 +2286,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/screenshot-region/#1",
       "role": "group",
       "rect": [
-        746.0,
+        750.0,
         292.5,
-        328.0,
+        324.0,
         41.0
       ],
       "opacity": 1.0,
@@ -2376,9 +2309,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/screenshot-region/#1/#0",
       "role": "text",
       "rect": [
-        746.0,
+        750.0,
         292.5,
-        328.0,
+        324.0,
         22.0
       ],
       "opacity": 1.0,
@@ -2409,7 +2342,7 @@
       ],
       "baseline": 309.0,
       "inkBounds": [
-        746.0,
+        750.0,
         292.5,
         124.37,
         22.0
@@ -2419,9 +2352,9 @@
       "path": "app-root/screen-home/page-body/home-content/#1/region-cards/screenshot-region/#1/#1",
       "role": "text",
       "rect": [
-        746.0,
+        750.0,
         316.5,
-        328.0,
+        324.0,
         17.0
       ],
       "opacity": 1.0,
@@ -2452,7 +2385,7 @@
       ],
       "baseline": 329.0,
       "inkBounds": [
-        746.0,
+        750.0,
         316.5,
         179.71,
         17.0
@@ -2463,9 +2396,9 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options",
       "role": "group",
       "rect": [
-        264.0,
+        272.0,
         370.0,
-        824.0,
+        816.0,
         166.0
       ],
       "opacity": 1.0,
@@ -2488,9 +2421,9 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#0",
       "role": "group",
       "rect": [
-        280.0,
+        288.0,
         386.0,
-        316.0,
+        312.0,
         60.0
       ],
       "opacity": 1.0,
@@ -2511,9 +2444,9 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#0/#0",
       "role": "group",
       "rect": [
-        280.0,
+        288.0,
         386.0,
-        316.0,
+        312.0,
         18.0
       ],
       "opacity": 1.0,
@@ -2534,7 +2467,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#0/#0/#0",
       "role": "text",
       "rect": [
-        280.0,
+        288.0,
         386.0,
         51.88,
         18.0
@@ -2567,7 +2500,7 @@
       ],
       "baseline": 399.5,
       "inkBounds": [
-        280.0,
+        288.0,
         386.0,
         51.88,
         18.0
@@ -2577,7 +2510,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#0/#0/#1",
       "role": "text",
       "rect": [
-        554.84,
+        558.84,
         386.5,
         41.16,
         17.0
@@ -2610,7 +2543,7 @@
       ],
       "baseline": 399.0,
       "inkBounds": [
-        554.84,
+        558.84,
         386.5,
         41.16,
         17.0
@@ -2620,9 +2553,9 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#0/pick-monitor",
       "role": "button",
       "rect": [
-        280.0,
+        288.0,
         410.0,
-        316.0,
+        312.0,
         36.0
       ],
       "opacity": 1.0,
@@ -2646,9 +2579,9 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#0/pick-monitor/#0",
       "role": "text",
       "rect": [
-        292.0,
+        300.0,
         418.0,
-        292.0,
+        288.0,
         20.0
       ],
       "opacity": 1.0,
@@ -2679,7 +2612,7 @@
       ],
       "baseline": 433.0,
       "inkBounds": [
-        292.0,
+        300.0,
         418.0,
         147.66,
         20.0
@@ -2690,9 +2623,9 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#1",
       "role": "group",
       "rect": [
-        610.0,
+        614.0,
         386.0,
-        316.0,
+        312.0,
         60.0
       ],
       "opacity": 1.0,
@@ -2713,9 +2646,9 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#1/#0",
       "role": "group",
       "rect": [
-        610.0,
+        614.0,
         386.0,
-        316.0,
+        312.0,
         18.0
       ],
       "opacity": 1.0,
@@ -2736,7 +2669,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#1/#0/#0",
       "role": "text",
       "rect": [
-        610.0,
+        614.0,
         386.0,
         79.68,
         18.0
@@ -2769,7 +2702,7 @@
       ],
       "baseline": 399.5,
       "inkBounds": [
-        610.0,
+        614.0,
         386.0,
         79.68,
         18.0
@@ -2822,9 +2755,9 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#1/pick-mic",
       "role": "button",
       "rect": [
-        610.0,
+        614.0,
         410.0,
-        316.0,
+        312.0,
         36.0
       ],
       "opacity": 1.0,
@@ -2848,9 +2781,9 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#1/pick-mic/#0",
       "role": "text",
       "rect": [
-        622.0,
+        626.0,
         418.0,
-        292.0,
+        288.0,
         20.0
       ],
       "opacity": 1.0,
@@ -2881,7 +2814,7 @@
       ],
       "baseline": 433.0,
       "inkBounds": [
-        622.0,
+        626.0,
         418.0,
         143.67,
         20.0
@@ -3138,7 +3071,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3",
       "role": "group",
       "rect": [
-        280.0,
+        288.0,
         460.0,
         354.16,
         60.0
@@ -3161,7 +3094,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#0",
       "role": "group",
       "rect": [
-        280.0,
+        288.0,
         460.0,
         132.49,
         60.0
@@ -3184,7 +3117,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#0/#0",
       "role": "text",
       "rect": [
-        280.0,
+        288.0,
         460.0,
         132.49,
         18.0
@@ -3217,7 +3150,7 @@
       ],
       "baseline": 473.5,
       "inkBounds": [
-        280.0,
+        288.0,
         460.0,
         71.43,
         18.0
@@ -3227,7 +3160,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#0/#1",
       "role": "group",
       "rect": [
-        280.0,
+        288.0,
         484.0,
         132.49,
         36.0
@@ -3251,7 +3184,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#0/#1/fps-30",
       "role": "button",
       "rect": [
-        283.0,
+        291.0,
         488.0,
         62.33,
         28.0
@@ -3277,7 +3210,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#0/#1/fps-30/#0",
       "role": "text",
       "rect": [
-        294.0,
+        302.0,
         493.0,
         40.33,
         18.0
@@ -3310,7 +3243,7 @@
       ],
       "baseline": 506.5,
       "inkBounds": [
-        294.0,
+        302.0,
         493.0,
         40.33,
         18.0
@@ -3320,7 +3253,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#0/#1/fps-60",
       "role": "button",
       "rect": [
-        347.33,
+        355.33,
         488.0,
         62.16,
         28.0
@@ -3345,7 +3278,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#0/#1/fps-60/#0",
       "role": "text",
       "rect": [
-        358.33,
+        366.33,
         493.0,
         40.16,
         18.0
@@ -3378,7 +3311,7 @@
       ],
       "baseline": 506.5,
       "inkBounds": [
-        358.33,
+        366.33,
         493.0,
         40.16,
         18.0
@@ -3388,7 +3321,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#1",
       "role": "group",
       "rect": [
-        426.49,
+        434.49,
         460.0,
         207.67,
         60.0
@@ -3411,7 +3344,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#1/#0",
       "role": "text",
       "rect": [
-        426.49,
+        434.49,
         460.0,
         207.67,
         18.0
@@ -3444,7 +3377,7 @@
       ],
       "baseline": 473.5,
       "inkBounds": [
-        426.49,
+        434.49,
         460.0,
         47.27,
         18.0
@@ -3454,7 +3387,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#1/#1",
       "role": "group",
       "rect": [
-        426.49,
+        434.49,
         484.0,
         207.67,
         36.0
@@ -3478,7 +3411,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#1/#1/quality-high",
       "role": "button",
       "rect": [
-        429.49,
+        437.49,
         488.0,
         54.01,
         28.0
@@ -3503,7 +3436,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#1/#1/quality-high/#0",
       "role": "text",
       "rect": [
-        440.49,
+        448.49,
         493.0,
         32.01,
         18.0
@@ -3536,7 +3469,7 @@
       ],
       "baseline": 506.5,
       "inkBounds": [
-        440.49,
+        448.49,
         493.0,
         32.01,
         18.0
@@ -3546,7 +3479,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#1/#1/quality-balanced",
       "role": "button",
       "rect": [
-        485.5,
+        493.5,
         488.0,
         84.82,
         28.0
@@ -3572,7 +3505,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#1/#1/quality-balanced/#0",
       "role": "text",
       "rect": [
-        496.5,
+        504.5,
         493.0,
         62.82,
         18.0
@@ -3605,7 +3538,7 @@
       ],
       "baseline": 506.5,
       "inkBounds": [
-        496.5,
+        504.5,
         493.0,
         62.82,
         18.0
@@ -3615,7 +3548,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#1/#1/quality-small",
       "role": "button",
       "rect": [
-        572.32,
+        580.32,
         488.0,
         58.84,
         28.0
@@ -3640,7 +3573,7 @@
       "path": "app-root/screen-home/page-body/home-content/quick-options/#3/#1/#1/quality-small/#0",
       "role": "text",
       "rect": [
-        583.32,
+        591.32,
         493.0,
         36.84,
         18.0
@@ -3673,7 +3606,7 @@
       ],
       "baseline": 506.5,
       "inkBounds": [
-        583.32,
+        591.32,
         493.0,
         36.84,
         18.0
@@ -3683,9 +3616,9 @@
       "path": "app-root/screen-home/page-body/home-content/#3",
       "role": "text",
       "rect": [
-        264.0,
+        272.0,
         560.0,
-        824.0,
+        816.0,
         17.0
       ],
       "opacity": 1.0,
@@ -3716,7 +3649,7 @@
       ],
       "baseline": 572.5,
       "inkBounds": [
-        264.0,
+        272.0,
         560.0,
         436.12,
         17.0
@@ -3724,9 +3657,9 @@
     }
   ],
   "warnings": [
-    "overflow: app-root/sidebar/brand-credit/#0/omsoft-link 3.0pt past its parent"
+    "overflow: app-root/sidebar/brand-credit/omsoft-link 3.0pt past its parent"
   ],
-  "title": "Rustycorder",
+  "title": "RustyCorder",
   "accessibility": {
     "bounds": [
       0.0,
@@ -3747,7 +3680,7 @@
             "bounds": [
               0.0,
               0.0,
-              232.0,
+              240.0,
               720.0
             ],
             "children": [
@@ -3755,7 +3688,7 @@
                 "bounds": [
                   14.0,
                   20.0,
-                  204.0,
+                  212.0,
                   39.0
                 ],
                 "children": [
@@ -3767,14 +3700,14 @@
                       30.0
                     ],
                     "key": "brand-mark",
-                    "name": "Rustycorder mark",
+                    "name": "RustyCorder mark",
                     "role": "image"
                   },
                   {
                     "bounds": [
                       50.0,
                       20.0,
-                      163.4,
+                      165.7,
                       22.0
                     ],
                     "children": [
@@ -3782,16 +3715,16 @@
                         "bounds": [
                           50.0,
                           20.0,
-                          99.8,
+                          102.1,
                           22.0
                         ],
                         "key": "brand-wordmark",
-                        "name": "Rustycorder",
+                        "name": "RustyCorder",
                         "role": "label"
                       },
                       {
                         "bounds": [
-                          153.8,
+                          156.1,
                           25.5,
                           59.6,
                           15.0
@@ -3808,7 +3741,7 @@
                     "bounds": [
                       50.0,
                       42.0,
-                      163.4,
+                      165.7,
                       17.0
                     ],
                     "name": "Capture · local-only",
@@ -3822,7 +3755,7 @@
                 "bounds": [
                   14.0,
                   77.0,
-                  204.0,
+                  212.0,
                   164.0
                 ],
                 "children": [
@@ -3834,7 +3767,7 @@
                     "bounds": [
                       14.0,
                       77.0,
-                      204.0,
+                      212.0,
                       38.0
                     ],
                     "key": "nav-home",
@@ -3852,7 +3785,7 @@
                     "bounds": [
                       14.0,
                       119.0,
-                      204.0,
+                      212.0,
                       38.0
                     ],
                     "key": "nav-library",
@@ -3870,7 +3803,7 @@
                     "bounds": [
                       14.0,
                       161.0,
-                      204.0,
+                      212.0,
                       38.0
                     ],
                     "key": "nav-projects",
@@ -3888,7 +3821,7 @@
                     "bounds": [
                       14.0,
                       203.0,
-                      204.0,
+                      212.0,
                       38.0
                     ],
                     "key": "nav-settings",
@@ -3905,15 +3838,15 @@
               {
                 "bounds": [
                   26.0,
-                  607.0,
-                  180.0,
+                  628.0,
+                  188.0,
                   18.0
                 ],
                 "children": [
                   {
                     "bounds": [
                       42.0,
-                      607.0,
+                      628.0,
                       24.5,
                       18.0
                     ],
@@ -3927,9 +3860,9 @@
               {
                 "bounds": [
                   14.0,
-                  645.0,
-                  204.0,
-                  36.0
+                  666.0,
+                  212.0,
+                  17.0
                 ],
                 "children": [
                   {
@@ -3939,24 +3872,13 @@
                     ],
                     "bounds": [
                       11.0,
-                      645.0,
+                      666.0,
                       91.8,
                       17.0
                     ],
                     "key": "omsoft-link",
                     "name": "omsoft.com.mx — opens in your browser",
                     "role": "link"
-                  },
-                  {
-                    "bounds": [
-                      14.0,
-                      664.0,
-                      204.0,
-                      17.0
-                    ],
-                    "key": "brand-family",
-                    "name": "RustyTerm family",
-                    "role": "label"
                   }
                 ],
                 "key": "brand-credit",
@@ -3966,7 +3888,7 @@
                 "bounds": [
                   14.0,
                   689.0,
-                  204.0,
+                  212.0,
                   17.0
                 ],
                 "children": [
@@ -3996,9 +3918,9 @@
               "set-scroll-offset"
             ],
             "bounds": [
-              232.0,
+              240.0,
               0.0,
-              888.0,
+              880.0,
               720.0
             ],
             "children": [
@@ -4007,9 +3929,9 @@
                   "scroll-into-view"
                 ],
                 "bounds": [
-                  232.0,
+                  240.0,
                   0.0,
-                  888.0,
+                  880.0,
                   609.0
                 ],
                 "children": [
@@ -4018,9 +3940,9 @@
                       "scroll-into-view"
                     ],
                     "bounds": [
-                      264.0,
+                      272.0,
                       32.0,
-                      824.0,
+                      816.0,
                       545.0
                     ],
                     "children": [
@@ -4029,9 +3951,9 @@
                           "scroll-into-view"
                         ],
                         "bounds": [
-                          264.0,
+                          272.0,
                           32.0,
-                          824.0,
+                          816.0,
                           34.0
                         ],
                         "name": "Capture",
@@ -4042,9 +3964,9 @@
                           "scroll-into-view"
                         ],
                         "bounds": [
-                          264.0,
+                          272.0,
                           72.0,
-                          824.0,
+                          816.0,
                           20.0
                         ],
                         "name": "Record your screen or grab a screenshot — everything lands in your library.",
@@ -4055,9 +3977,9 @@
                           "scroll-into-view"
                         ],
                         "bounds": [
-                          264.0,
+                          272.0,
                           116.0,
-                          824.0,
+                          816.0,
                           152.0
                         ],
                         "children": [
@@ -4068,9 +3990,9 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              264.0,
+                              272.0,
                               116.0,
-                              404.0,
+                              400.0,
                               152.0
                             ],
                             "key": "record-primary",
@@ -4084,9 +4006,9 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              684.0,
+                              688.0,
                               116.0,
-                              404.0,
+                              400.0,
                               152.0
                             ],
                             "key": "screenshot-primary",
@@ -4102,9 +4024,9 @@
                           "scroll-into-view"
                         ],
                         "bounds": [
-                          264.0,
+                          272.0,
                           280.0,
-                          824.0,
+                          816.0,
                           66.0
                         ],
                         "children": [
@@ -4115,9 +4037,9 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              264.0,
+                              272.0,
                               280.0,
-                              404.0,
+                              400.0,
                               66.0
                             ],
                             "key": "record-region",
@@ -4131,9 +4053,9 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              684.0,
+                              688.0,
                               280.0,
-                              404.0,
+                              400.0,
                               66.0
                             ],
                             "key": "screenshot-region",
@@ -4149,9 +4071,9 @@
                           "scroll-into-view"
                         ],
                         "bounds": [
-                          264.0,
+                          272.0,
                           370.0,
-                          824.0,
+                          816.0,
                           166.0
                         ],
                         "children": [
@@ -4160,7 +4082,7 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              280.0,
+                              288.0,
                               386.0,
                               51.9,
                               18.0
@@ -4173,7 +4095,7 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              554.8,
+                              558.8,
                               386.5,
                               41.2,
                               17.0
@@ -4188,9 +4110,9 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              280.0,
+                              288.0,
                               410.0,
-                              316.0,
+                              312.0,
                               36.0
                             ],
                             "key": "pick-monitor",
@@ -4203,7 +4125,7 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              610.0,
+                              614.0,
                               386.0,
                               79.7,
                               18.0
@@ -4231,9 +4153,9 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              610.0,
+                              614.0,
                               410.0,
-                              316.0,
+                              312.0,
                               36.0
                             ],
                             "key": "pick-mic",
@@ -4307,7 +4229,7 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              280.0,
+                              288.0,
                               460.0,
                               132.5,
                               18.0
@@ -4322,7 +4244,7 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              283.0,
+                              291.0,
                               488.0,
                               62.3,
                               28.0
@@ -4341,7 +4263,7 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              347.3,
+                              355.3,
                               488.0,
                               62.2,
                               28.0
@@ -4358,7 +4280,7 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              426.5,
+                              434.5,
                               460.0,
                               207.7,
                               18.0
@@ -4373,7 +4295,7 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              429.5,
+                              437.5,
                               488.0,
                               54.0,
                               28.0
@@ -4392,7 +4314,7 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              485.5,
+                              493.5,
                               488.0,
                               84.8,
                               28.0
@@ -4411,7 +4333,7 @@
                               "scroll-into-view"
                             ],
                             "bounds": [
-                              572.3,
+                              580.3,
                               488.0,
                               58.8,
                               28.0
@@ -4432,9 +4354,9 @@
                           "scroll-into-view"
                         ],
                         "bounds": [
-                          264.0,
+                          272.0,
                           560.0,
-                          824.0,
+                          816.0,
                           17.0
                         ],
                         "name": "Tray icon, recording HUD and global hotkeys arrive in the next milestone.",
@@ -4477,7 +4399,7 @@
         ]
       }
     ],
-    "name": "Rustycorder",
+    "name": "RustyCorder",
     "role": "window"
   }
 }

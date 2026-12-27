@@ -1,5 +1,5 @@
 {
-  // Rustycorder repository guardrails for OpenCode (V2 config schema).
+  // RustyCorder repository guardrails for OpenCode (V2 config schema).
   //
   // `permissions` is a V2 ruleset: { action, resource, effect } entries are
   // evaluated in order and the last matching entry wins. `*` in a resource
@@ -55,7 +55,7 @@
     { "action": "skill", "resource": "worktrees", "effect": "allow" },
 
     // ---- Read ----------------------------------------------------------
-    // Never read real secrets or the user's real Rustycorder data/library.
+    // Never read real secrets or the user's real RustyCorder data/library.
     // Paths are matched after normalizing `\` to `/`. `.env.example` stays
     // readable (denies come first, last match wins).
     { "action": "read", "resource": "*.env", "effect": "deny" },
@@ -64,15 +64,15 @@
     { "action": "read", "resource": "~/.ssh", "effect": "deny" },
     { "action": "read", "resource": "*/.ssh/*", "effect": "deny" },
     { "action": "read", "resource": "*/.ssh", "effect": "deny" },
-    { "action": "read", "resource": "*AppData/Local/Rustycorder/*", "effect": "deny" },
-    { "action": "read", "resource": "*AppData/Local/Rustycorder", "effect": "deny" },
-    { "action": "read", "resource": "*Videos/Rustycorder/*", "effect": "deny" },
-    { "action": "read", "resource": "*Videos/Rustycorder", "effect": "deny" },
+    { "action": "read", "resource": "*AppData/Local/RustyCorder/*", "effect": "deny" },
+    { "action": "read", "resource": "*AppData/Local/RustyCorder", "effect": "deny" },
+    { "action": "read", "resource": "*Videos/RustyCorder/*", "effect": "deny" },
+    { "action": "read", "resource": "*Videos/RustyCorder", "effect": "deny" },
     { "action": "read", "resource": "*.env.example", "effect": "allow" },
 
     // ---- Edit ----------------------------------------------------------
     // Agents never write into the user's real data/library folders.
-    { "action": "edit", "resource": "*AppData/Local/Rustycorder/*", "effect": "deny" },
-    { "action": "edit", "resource": "*Videos/Rustycorder/*", "effect": "deny" }
+    { "action": "edit", "resource": "*AppData/Local/RustyCorder/*", "effect": "deny" },
+    { "action": "edit", "resource": "*Videos/RustyCorder/*", "effect": "deny" }
   ]
 }

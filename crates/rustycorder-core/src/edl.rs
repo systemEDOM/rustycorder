@@ -161,7 +161,7 @@ pub struct Edl {
 /// Errors returned while validating or normalizing an EDL.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum EdlError {
-    #[error("unsupported EDL version {0}; update Rustycorder to edit this asset")]
+    #[error("unsupported EDL version {0}; update RustyCorder to edit this asset")]
     UnsupportedVersion(u32),
     #[error("source metadata is invalid")]
     InvalidSource,

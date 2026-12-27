@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the English voiceover lines for the Rustycorder promo (film `rustycorder_promo`).
+"""Build the English voiceover lines for the RustyCorder promo (film `rustycorder_promo`).
 
 Voice: Microsoft Edge TTS `en-US-GuyNeural` (energetic American male) at rate +10 % and pitch
 -12 Hz (line-median F0 lands around 150-152 Hz, near the ~148 Hz energetic-male reference).
@@ -11,6 +11,10 @@ voice, rate, measured speech duration, median F0 and the film cue time used by t
 The generated WAVs are checked into `branding/video/source/assets/voice/` and copied to
 <bloodshot>/repo/assets/rustycorder/voice/ for rendering, so re-rendering does not need edge-tts
 or network access. Re-run this script only when changing the narration.
+
+Naming: the script text uses the brand spelling `RustyCorder` (capital C). The stored WAVs were
+voiced from the same letters just before the rename refresh and are kept byte-identical because
+the pronunciation is unchanged (same 2.53 s speech, same F0 and level).
 
 Usage:
   python make_vo.py --out <dir> [--mp3-dir <dir>] [--voice en-US-GuyNeural] [--rate +10%] [--pitch -12Hz]
@@ -34,7 +38,7 @@ TAIL_PAD = 0.070   # s kept after speech end (MixGraph adds a 50 ms fade-out)
 # Narration script: (file stem, cue time in the film in seconds, text).
 # Cue times keep each line inside its beat and leave the downbeat hit and the next swell clear.
 LINES = [
-    ("vo_1_open",        0.42,  "Rustycorder: local-first capture for Windows."),
+    ("vo_1_open",        0.42,  "RustyCorder: local-first capture for Windows."),
     ("vo_2_tagline",     3.55,  "Capture it. Keep it yours."),
     ("vo_3_record",      6.80,  "Record screen or region, pause and resume, with mic and system audio."),
     ("vo_4_screenshots", 11.05, "Pick a region. It's copied and saved, ready to paste."),

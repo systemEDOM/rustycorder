@@ -1,4 +1,4 @@
-# Guía de aprendizaje — Rust para el dueño de Rustycorder
+# Guía de aprendizaje — Rust para el dueño de RustyCorder
 
 Este documento es para ti (dueño del proyecto), no para los agentes. No necesitas escribir el código: necesitas
 poder **leer, probar, preguntar y decidir**. Los agentes harán el trabajo pesado, pero si entiendes diez
@@ -21,7 +21,7 @@ alcanzan y son más fáciles de leer.
 
 ## 2. Los 10 conceptos que sí importan aquí (y dónde los ves)
 
-| Concepto | Idea en una frase | Dónde verlo en Rustycorder |
+| Concepto | Idea en una frase | Dónde verlo en RustyCorder |
 |---|---|---|
 | Ownership / préstamos | Cada valor tiene un dueño; prestar (`&`) es dejar ver sin entregar | Por qué los agentes usan `Arc<…>` para compartir el servicio entre hilos |
 | `Result` + `?` + `thiserror` | Los errores son valores; `?` propaga el error | Todo `rustycorder-core`, `store`, `media`; los errores de usuario nunca hacen panic |

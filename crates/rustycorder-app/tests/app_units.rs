@@ -14,30 +14,30 @@ use rustycorder_core::{RecordingState, new_id};
 #[test]
 fn installed_defaults_use_localappdata_and_videos() {
     let paths = AppPaths::discover_from(
-        Some(Path::new(r"C:\Program Files\Rustycorder")),
+        Some(Path::new(r"C:\Program Files\RustyCorder")),
         Some(Path::new(r"C:\Users\ana\AppData\Local")),
         Some(Path::new(r"C:\Users\ana")),
     );
     assert!(!paths.portable);
     assert_eq!(
         paths.root,
-        std::path::PathBuf::from(r"C:\Users\ana\AppData\Local\Rustycorder")
+        std::path::PathBuf::from(r"C:\Users\ana\AppData\Local\RustyCorder")
     );
     assert_eq!(
         paths.db_path,
-        std::path::PathBuf::from(r"C:\Users\ana\AppData\Local\Rustycorder\rustycorder.db")
+        std::path::PathBuf::from(r"C:\Users\ana\AppData\Local\RustyCorder\rustycorder.db")
     );
     assert_eq!(
         paths.default_library_root,
-        std::path::PathBuf::from(r"C:\Users\ana\Videos\Rustycorder")
+        std::path::PathBuf::from(r"C:\Users\ana\Videos\RustyCorder")
     );
     assert_eq!(
         paths.thumbnails_dir,
-        std::path::PathBuf::from(r"C:\Users\ana\AppData\Local\Rustycorder\thumbnails")
+        std::path::PathBuf::from(r"C:\Users\ana\AppData\Local\RustyCorder\thumbnails")
     );
     assert_eq!(
         paths.logs_dir,
-        std::path::PathBuf::from(r"C:\Users\ana\AppData\Local\Rustycorder\logs")
+        std::path::PathBuf::from(r"C:\Users\ana\AppData\Local\RustyCorder\logs")
     );
 }
 

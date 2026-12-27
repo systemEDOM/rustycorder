@@ -189,10 +189,10 @@ impl AppState {
                 return;
             }
             let options = FileDialogOptions {
-                title: "Import Rustycorder bundle".to_string(),
+                title: "Import RustyCorder bundle".to_string(),
                 ..FileDialogOptions::default()
             }
-            .filter("Rustycorder bundle", &["rcproj"]);
+            .filter("RustyCorder bundle", &["rcproj"]);
             tx.open_file(options, |s: &mut AppState, result, tx| match result {
                 Ok(Some(path)) => s.begin_import_probe(path, tx),
                 Ok(None) => {}
@@ -362,7 +362,7 @@ impl AppState {
                 file_name: Some(project_export_file_name(&project_name)),
                 ..FileDialogOptions::default()
             }
-            .filter("Rustycorder bundle", &["rcproj"]);
+            .filter("RustyCorder bundle", &["rcproj"]);
             tx.save_file(options, move |s: &mut AppState, result, tx| match result {
                 Ok(Some(path)) => {
                     s.begin_project_export(project_id.clone(), project_name.clone(), path, tx);
@@ -418,7 +418,7 @@ impl AppState {
                 file_name: Some(LIBRARY_BACKUP_FILE.to_string()),
                 ..FileDialogOptions::default()
             }
-            .filter("Rustycorder bundle", &["rcproj"]);
+            .filter("RustyCorder bundle", &["rcproj"]);
             tx.save_file(options, |s: &mut AppState, result, tx| match result {
                 Ok(Some(path)) => s.begin_backup_export(path, tx),
                 Ok(None) => {}

@@ -6,7 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-description = "Pure domain types for Rustycorder: ids, capture plan, recording state machine, EDL"
+description = "Pure domain types for RustyCorder: ids, capture plan, recording state machine, EDL"
 publish = false
 
 [dependencies]

@@ -1,6 +1,6 @@
 # Security Policy
 
-Rustycorder records your screen, microphone and (later) camera, and imports project bundles. We take privacy
+RustyCorder records your screen, microphone and (later) camera, and imports project bundles. We take privacy
 and supply-chain security seriously. The full threat model and policies live in [`docs/security.md`](docs/security.md).
 
 ## Reporting a vulnerability
@@ -23,7 +23,7 @@ coordinate a fix and disclosure with you.
 
 - Attacks requiring the attacker to already control the user's Windows account/machine.
 - DRM-protected or anti-cheat-protected content capture.
-- Vulnerabilities in FFmpeg itself without a Rustycorder-specific misuse.
+- Vulnerabilities in FFmpeg itself without a RustyCorder-specific misuse.
 
 ## Safe harbor for researchers
 

@@ -31,7 +31,7 @@ cargo run --release                # or: cargo run (debug)
 * **GNU host pitfall:** without `dev-env.ps1`, building `windows-*`/`windows-sys` fails with
   `error calling dlltool 'dlltool.exe': program not found`. Not a crate problem.
 * `spikes/platform_spike/Cargo.toml` has an empty `[workspace]` table so cargo does not treat it as
-  a member of the Rustycorder workspace. It has its own `Cargo.lock`.
+  a member of the RustyCorder workspace. It has its own `Cargo.lock`.
 * `spikes/platform_spike/.gitignore` contains `/target/` (the root `.gitignore` only anchors
   `/target/`, so it would **not** ignore `spikes/platform_spike/target/`). Do not commit
   `Cargo.lock`-adjacent captures or `target/`; root ignore rules may want a `spikes/**/target/`

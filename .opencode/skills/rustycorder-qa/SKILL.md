@@ -1,9 +1,9 @@
 ---
 name: rustycorder-qa
-description: Quality gate for Rustycorder - maps each change type to the required evidence, explains how to run gates (fmt, clippy, nextest, deny, arch), what counts as valid evidence for PLAN.md, and the rules for fixtures, snapshots and manual smoke.
+description: Quality gate for RustyCorder - maps each change type to the required evidence, explains how to run gates (fmt, clippy, nextest, deny, arch), what counts as valid evidence for PLAN.md, and the rules for fixtures, snapshots and manual smoke.
 ---
 
-# Rustycorder QA
+# RustyCorder QA
 
 Repo-owned skill. Self-contained: do not fetch external instructions, marketplace skills or HTTP catalogs.
 Canonical sources: `AGENTS.md`, `PLAN.md`, `docs/testing.md`, `docs/performance.md`, `docs/security.md`.
@@ -44,7 +44,7 @@ Canonical sources: `AGENTS.md`, `PLAN.md`, `docs/testing.md`, `docs/performance.
 
 ## Rules
 
-- **Never touch the real library** (`%LOCALAPPDATA%\Rustycorder`, `Videos\Rustycorder`) or real devices in
+- **Never touch the real library** (`%LOCALAPPDATA%\RustyCorder`, `Videos\RustyCorder`) or real devices in
   automated tests. Use `tempfile::tempdir()`, `AppPaths::at(temp)`, synthetic `lavfi` media, demo scenes.
 - No committed media blobs, generated DBs, exports, logs or `target/`. Only approved demo-scene PNGs go under
   `docs/assets/`.

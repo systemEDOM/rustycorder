@@ -24,7 +24,7 @@ edition = "2024"
 rust-version = "1.101"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/systemEDOM/rustycorder"
-authors = ["Rustycorder contributors"]
+authors = ["RustyCorder contributors"]
 
 [workspace.dependencies]
 rustycorder-core = { path = "crates/rustycorder-core" }

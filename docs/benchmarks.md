@@ -1,4 +1,4 @@
-# Benchmarks — Rustycorder
+# Benchmarks — RustyCorder
 
 Reference host: AMD Ryzen 5 5600H (6C/12T) · 16 GB RAM · NVIDIA RTX 3050 Ti Laptop + AMD Radeon iGPU (hybrid;
 1920×1080 primary display on the iGPU + 2560×1440 display) · Windows 11 · console session · AC power.
@@ -178,7 +178,7 @@ index mapping and S2 sync remain M1/M5 bench/manual items).
 
 ## M1/M2 engine + UI smokes and packaging (2026-12-26)
 
-All commands ran with isolated `--data-dir target\…` profiles; the real profile (`%LOCALAPPDATA%\Rustycorder`)
+All commands ran with isolated `--data-dir target\…` profiles; the real profile (`%LOCALAPPDATA%\RustyCorder`)
 did not exist before or after (checked).
 
 ### Automated gates
@@ -241,7 +241,7 @@ version + SHA-256 in `dist\ffmpeg-info.txt`; ISCC compile 128.953 s.
 - **Installer smoke**: silent install (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=<temp>
   /MERGETASKS="!desktopicon"`) exit 0; files incl. `ffmpeg\{ffmpeg,ffprobe}.exe` + licenses; Start Menu folder
   with 2 shortcuts + HKCU uninstall key; installed `probe` → `<app>\ffmpeg\ffmpeg.exe`; `shot` 49.9 ms capture /
-  87.5 ms total; GUI launch (isolated `RUSTYCORDER_DATA_DIR`): alive, title `Rustycorder`, responding,
+  87.5 ms total; GUI launch (isolated `RUSTYCORDER_DATA_DIR`): alive, title `RustyCorder`, responding,
   `CloseMainWindow` → exit 0; silent uninstall exit 0 → install dir, Start Menu folder and uninstall key
   removed; isolated data kept; real profile still absent; no leftover processes.
 
@@ -270,7 +270,7 @@ version + SHA-256 in `dist\ffmpeg-info.txt`; ISCC compile 128.953 s.
 - **UI snapshots:** 13 scenes deterministic (`editor.png` SHA-256 `5617A3B42765…` identical across two
   runs, 203,759 B; `home.png` `F1211B78F0D3A487…`); 900×600 min-size renders reviewed for editor /
   import-preview; disabled/enabled states and a11y roles verified in headless tests; live boot smoke with
-  isolated `RUSTYCORDER_DATA_DIR` (window `Rustycorder`, clean close).
+  isolated `RUSTYCORDER_DATA_DIR` (window `RustyCorder`, clean close).
 - **Not measured yet:** live preview latency (≤ 300 ms target), live GUI export dialog flow, 60 s A/V sync,
   1,000-asset library, moving-content/4K recording.
 
@@ -300,8 +300,8 @@ version + SHA-256 in `dist\ffmpeg-info.txt`; ISCC compile 128.953 s.
   brand kit) + JetBrains Mono 500/700; removed Inter (3 TTFs, 1,248,684 B) and JetBrains Mono Regular
   (270,224 B), added Montserrat 1,120,644 B → net font payload −398,264 B in the exe.
 - **Theme:** sidebar always brand navy `#003473` (`Palette::sidebar()` identical in both themes) with
-  `Rustycorder` + `by OmSoft` on the same baseline (16/700 + 11/500; rail 232 pt) and clickable
-  `omsoft.com.mx` link + `RustyTerm family` footer; content follows `cx.system_dark()` with Noche/Día
+  `RustyCorder` + `by OmSoft` on the same baseline (16/700 + 11/500; rail 232 pt) and a small clickable
+  `omsoft.com.mx` footer link; content follows `cx.system_dark()` with Noche/Día
   palettes; recording red `#FF7A7A`/`#C4322B` for record affordances, azure accent for focus/actions,
   brand status colors; WCAG AA pairs asserted in tests for both themes.
 - **Snapshots:** 27 canonical renders in `target/ui/` — 13 dark scenes + 8 light (`home-light`, `library-light`,

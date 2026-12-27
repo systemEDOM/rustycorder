@@ -1,7 +1,7 @@
-//! Data-directory resolution for Rustycorder.
+//! Data-directory resolution for RustyCorder.
 //!
-//! - Installed: `%LOCALAPPDATA%\Rustycorder\` for DB, thumbnails and logs; the default library root is
-//!   `%USERPROFILE%\Videos\Rustycorder` (user-configurable in settings).
+//! - Installed: `%LOCALAPPDATA%\RustyCorder\` for DB, thumbnails and logs; the default library root is
+//!   `%USERPROFILE%\Videos\RustyCorder` (user-configurable in settings).
 //! - Portable: when `portable.txt` exists beside the executable, or a writable `data\` folder sits beside it,
 //!   everything lives under `<exe_dir>\data\` (default library `<data>\library`).
 //! - `RUSTYCORDER_DATA_DIR` overrides the data dir for tests/dev only (never for production flows).
@@ -9,13 +9,13 @@
 use std::path::{Path, PathBuf};
 
 /// Folder name used under `%LOCALAPPDATA%`.
-pub const APP_DIR_NAME: &str = "Rustycorder";
+pub const APP_DIR_NAME: &str = "RustyCorder";
 /// Environment override for the data dir (tests and headless tools only).
 pub const ENV_DATA_DIR: &str = "RUSTYCORDER_DATA_DIR";
 /// Marker file that forces portable mode when placed beside the executable.
 pub const PORTABLE_MARKER: &str = "portable.txt";
 /// Library folder name under the data dir (portable) or user profile (installed).
-pub const LIBRARY_DIR_NAME: &str = "Rustycorder";
+pub const LIBRARY_DIR_NAME: &str = "RustyCorder";
 
 /// Resolved data locations. All paths are absolute after [`AppPaths::discover`] or are rooted at the
 /// directory passed to [`AppPaths::at`].

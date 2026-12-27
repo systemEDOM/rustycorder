@@ -1,6 +1,6 @@
-# Contributing to Rustycorder
+# Contributing to RustyCorder
 
-Thanks for helping! Rustycorder is a local-first screen recorder, screenshot tool and lightweight editor for
+Thanks for helping! RustyCorder is a local-first screen recorder, screenshot tool and lightweight editor for
 Windows, mostly developed by AI coding agents steered by a human maintainer.
 
 ## Before you start

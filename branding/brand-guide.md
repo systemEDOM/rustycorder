@@ -1,4 +1,4 @@
-# Rustycorder Brand Guide
+# RustyCorder Brand Guide
 
 Version 1.0 · December 2026 · Companion files: [`tokens.json`](tokens.json) (machine-readable tokens: colors, themes Noche/Día, sidebar, icon sizes, verified contrast pairs) · [`fonts/`](fonts) (bundled Montserrat, SIL OFL 1.1) · Generator: [`tools/generate_brand.py`](tools/generate_brand.py) (Pillow + fontTools, no other dependencies).
 
@@ -8,14 +8,14 @@ Version 1.0 · December 2026 · Companion files: [`tokens.json`](tokens.json) (m
 
 | | |
 |---|---|
-| **Name** | Rustycorder (one word, capital R only — never "RustyCorder", "Rusty Corder" or "RUSTYCORDER") |
+| **Name** | RustyCorder (one word, capital R and capital C — never "Rustycorder", "Rusty Corder" or "RUSTYCORDER") |
 | **Descriptor** | Local-first screen recorder, screenshot tool and light editor |
 | **Tagline** | **EN:** Capture it. Keep it yours. · **ES:** Captúralo. Se queda contigo. |
 | **Personality** | Calm, technical, precise, unobtrusive. A quiet tool that stays out of the frame. |
 | **Idea** | **The capture loop** — the frame that wraps around the moment |
 | **Category** | Windows screen recorder, screenshot tool and non-destructive editor: local library, optional projects, `.rcproj` bundles, FFmpeg sidecar. No accounts, cloud sync or telemetry. |
 
-**Origin of the visual language.** Rustycorder borrows the visual grammar of [omsoft.com.mx](https://omsoft.com.mx) (Uruapan, Michoacán) — deep, confident blues, generous rounding, connected rounded-loop forms and a calm, professional tone — the same **Navy & Azure** family as [RustyTerm](https://github.com/systemEDOM/rustyterm). The mark, wordmark, app icon and all files in `branding/` are **original artwork**. No OmSoft logo, files or trademarks are copied or included, and no RustyTerm mark geometry (closed loop, tangent chevron or cursor bar) is reused: Rustycorder's symbol is an open rounded frame with a record dot at its corner. Do not present Rustycorder as an official OmSoft product, partner or endorsement without written authorization from OmSoft.
+**Origin of the visual language.** RustyCorder borrows the visual grammar of [omsoft.com.mx](https://omsoft.com.mx) (Uruapan, Michoacán) — deep, confident blues, generous rounding, connected rounded-loop forms and a calm, professional tone — sharing the **Navy & Azure** visual language with [RustyTerm](https://github.com/systemEDOM/rustyterm). The mark, wordmark, app icon and all files in `branding/` are **original artwork**. No OmSoft logo, files or trademarks are copied or included, and no RustyTerm mark geometry (closed loop, tangent chevron or cursor bar) is reused: RustyCorder's symbol is an open rounded frame with a record dot at its corner. Do not present RustyCorder as an official OmSoft product, partner or endorsement without written authorization from OmSoft.
 
 ---
 
@@ -23,7 +23,7 @@ Version 1.0 · December 2026 · Companion files: [`tokens.json`](tokens.json) (m
 
 ### 2.1 Concept — "the capture loop"
 
-![Rustycorder mark](logo-mark.svg)
+![RustyCorder mark](logo-mark.svg)
 
 One continuous loop, one accent:
 
@@ -51,12 +51,12 @@ At 16 px the loop reads as a rounded frame with a bright dot at the top-right co
 |---|---|---|
 | App icon / favicon | `app-icon.svg`, `favicon.svg`, `favicon.ico`, `icon-16/32/64/128/256/512.png` | Windows executable, installer, taskbar, title bar, browser tab, README header |
 | Symbol | `logo-mark.svg` (navy loop + `#0061FF` dot), `logo-mark-dark.svg` (white loop + `#5AA2FF` dot), `logo-mark-mono.svg` (single `currentColor`) | Avatars, rail/toolbar marks, one-colour print, watermarks |
-| Horizontal lockup, light | `logo-primary.svg`, `logo-primary.png` (1417 × 424, transparent) | White / `#F3F6FB` / `#F2F7FF` surfaces, light README |
-| Horizontal lockup, dark | `logo-dark.svg`, `logo-dark.png` (1417 × 424, transparent) | Navy fields `#001B3F`–`#003473`, dark README |
-| Banner lockup | `logo-lockup.png` (1657 × 568, opaque navy field with soft glow) | README hero, release notes headers, social preview |
+| Horizontal lockup, light | `logo-primary.svg`, `logo-primary.png` (1440 × 424, transparent) | White / `#F3F6FB` / `#F2F7FF` surfaces, light README |
+| Horizontal lockup, dark | `logo-dark.svg`, `logo-dark.png` (1440 × 424, transparent) | Navy fields `#001B3F`–`#003473`, dark README |
+| Banner lockup | `logo-lockup.png` (1680 × 568, opaque navy field with soft glow) | README hero, release notes headers, social preview |
 | Wordmark only | `wordmark.svg`, `wordmark-dark.svg` | When the symbol already appears nearby |
 
-Wordmark: **Montserrat Bold (700)**, tracking −0.012 em, sentence case ("Rustycorder"). The SVGs are outlined paths (no font dependency); the PNGs are rendered from the same layout. The bundled TTFs are third-party OFL files, not part of the logo.
+Wordmark: **Montserrat Bold (700)**, tracking −0.012 em, one word with capital R and capital C ("RustyCorder"). The SVGs are outlined paths (no font dependency); the PNGs are rendered from the same layout. The bundled TTFs are third-party OFL files, not part of the logo.
 
 ### 2.4 Clear space, sizes and lockup
 
@@ -72,9 +72,9 @@ Wordmark: **Montserrat Bold (700)**, tracking −0.012 em, sentence case ("Rusty
 | Use the dark lockup on `#001B3F`, `#00214D`, `#00295C`, `#002F6C`, `#003473` | Place `#0061FF` accents on navy (2.4:1) or any lockup on azure/mid-blues |
 | Use the light lockup on white, `#F3F6FB`, `#F2F7FF` | Recolour the loop, swap the dot for another accent, add gradients/shadows/bevels |
 | Keep the 0.5 × loop-height clear space | Close the top-right opening, rotate, stretch, outline or add a second dot |
-| Use the mono symbol for one-colour contexts | Retype the wordmark in another weight/font or write "RustyCorder" |
+| Use the mono symbol for one-colour contexts | Retype the wordmark in another weight/font or write "Rustycorder" |
 | Pair the brand with real screenshots (synthetic demo data only) | Animate or blink the mark or the dot in the logo |
-| Credit "omsoft.com.mx" and the "RustyTerm family" in the app rail | Imply OmSoft built, endorses or hosts Rustycorder without written permission |
+| Credit "omsoft.com.mx" in the app rail | Imply OmSoft built, endorses or hosts RustyCorder without written permission |
 
 ---
 
@@ -140,13 +140,13 @@ The app follows the **OS light/dark setting** (`Cx::system_dark()` in `main.rs::
 
 ### 3.4 Sidebar — brand navy in every theme
 
-Only the rest of the UI switches between Noche, Día and the OS; the left rail (232 pt) is always `navy.700` `#003473` (identical tokens in both themes, `Palette::sidebar()`):
+Only the rest of the UI switches between Noche, Día and the OS; the left rail (240 pt) is always `navy.700` `#003473` (identical tokens in both themes, `Palette::sidebar()`):
 
 - Text `#F2F7FF` (11.2:1 on the rail), secondary `#C9DEFF` (8.8:1), muted `#A9C8F5` (7.1:1), sky accent words/icons `#8FBCFF` (6.2:1).
 - Selected navigation row: 16 % bright-azure wash (`accent_soft`, ≈ `#0E4689` over the rail), 1 px sky-accent outline (`rgba(143,188,255,.60)`), a 3 px bright-azure left tick and sky mono index; label in `#F2F7FF`. Hover is a 10 % ice wash; press is `#00214D`.
-- Brand header: the white vector mark (30 pt) with its bright-azure dot (`#5AA2FF`, never `#0061FF` on navy) beside "Rustycorder" in Montserrat Bold 16, with the small subdued **"by OmSoft"** credit (Montserrat Medium 11, muted `#A9C8F5`) on the wordmark's own baseline right beside the name; the descriptor "Capture · local-only" sits below the wordmark. The 232 pt rail is sized so mark + wordmark + credit share one row at these sizes; the credit is never a separate footer line.
+- Brand header: the white vector mark (30 pt) with its bright-azure dot (`#5AA2FF`, never `#0061FF` on navy) beside "RustyCorder" in Montserrat Bold 16, with the small subdued **"by OmSoft"** credit (Montserrat Medium 11, muted `#A9C8F5`) on the wordmark's own baseline right beside the name; the descriptor "Capture · local-only" sits below the wordmark. The 240 pt rail is sized so mark + wordmark + credit share one row at these sizes with room to spare at the right padding; the credit is never a separate footer line.
 - Status chip sits on sunken navy `#00214D`; state colours stay semantic (recording red, paused amber, error red, idle muted).
-- Footer: a tiny **"omsoft.com.mx"** link (`https://omsoft.com.mx`, opens in the default browser; mono 11 in sky `#8FBCFF`, with hover/press and focus ring), above the small "RustyTerm family" line and the build/demo note.
+- Footer: a tiny **"omsoft.com.mx"** link (`https://omsoft.com.mx`, opens in the default browser; mono 11 in sky `#8FBCFF`, with hover/press and focus ring), above the build/demo note.
 - The rail's app-drawn mark is a vector (`El::stroke_svg`, 64-unit grid geometry scaled to the element size), never a bitmap; the window/taskbar icon is the rasterised app icon (`rune::set_app_icon` with `assets/icon-256.png` embedded via `include_bytes!`).
 
 ---
@@ -177,4 +177,4 @@ Rune resolves Montserrat's typographic family (name ID 16), so the four files re
 
 ---
 
-*Rustycorder brand v1.0 · Original artwork and tokens, generated by `branding/tools/generate_brand.py`. The deep-blue palette, rounded geometry and calm tone are inspired by [omsoft.com.mx](https://omsoft.com.mx) and shared with the RustyTerm family; OmSoft's and RustyTerm's names, logos and trademarks remain the property of their owners. Montserrat and JetBrains Mono are third-party SIL OFL 1.1 fonts, unmodified from their upstream releases.*
+*RustyCorder brand v1.0 · Original artwork and tokens, generated by `branding/tools/generate_brand.py`. The deep-blue palette, rounded geometry and calm tone are inspired by [omsoft.com.mx](https://omsoft.com.mx) and shared with the [RustyTerm](https://github.com/systemEDOM/rustyterm) project; OmSoft's and RustyTerm's names, logos and trademarks remain the property of their owners. Montserrat and JetBrains Mono are third-party SIL OFL 1.1 fonts, unmodified from their upstream releases.*

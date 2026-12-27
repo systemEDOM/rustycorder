@@ -367,7 +367,7 @@ impl AppState {
             deleted_at_ms: None,
         };
         let path = std::path::PathBuf::from(format!(
-            "C:\\Users\\demo\\Videos\\Rustycorder\\recordings\\{id}\\{name}.mp4"
+            "C:\\Users\\demo\\Videos\\RustyCorder\\recordings\\{id}\\{name}.mp4"
         ));
         let exported = ExportedAsset {
             asset: asset.clone(),

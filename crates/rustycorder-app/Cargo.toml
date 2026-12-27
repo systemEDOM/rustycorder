@@ -6,7 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-description = "Application services and orchestration for Rustycorder: recording supervisor, events, paths, headless CLI"
+description = "Application services and orchestration for RustyCorder: recording supervisor, events, paths, headless CLI"
 publish = false
 
 [dependencies]

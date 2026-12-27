@@ -1,10 +1,12 @@
-/// Rustycorder promo (v2). A calm 27.85 s product film for the local-first Windows screen
-/// recorder, screenshot tool and light editor, in English: brand open, tagline, four feature
-/// beats over real (synthetic demo) screenshots and a close with the repository URL. Picture and
-/// on-screen copy are unchanged from v1; this version adds a male English voiceover and a more
-/// driving score, both mixed and mastered in Bloodshot's sound engine. The original 112 BPM score
-/// (13 bars, E minor lifting to G major over a plagal C/G close) now runs a four-on-the-floor
-/// kick, 16th-note hats and an eighth-note sub-bass pulse under the narration; seven 48 kHz
+/// RustyCorder promo (v3, rename refresh). A calm 27.85 s product film for the local-first
+/// Windows screen recorder, screenshot tool and light editor, in English: brand open, tagline,
+/// four feature beats over real (synthetic demo) screenshots and a close with the repository
+/// URL. v3 is the "RustyCorder" rename refresh of v2: new official lockups (capital-C wordmark)
+/// and refreshed demo-snapshot cards (wider sidebar, "RustyCorder" wordmark, footer without the
+/// old family line). Storyboard, timing, on-screen copy, English voiceover lines, the original
+/// 112 BPM score (13 bars, E minor lifting to G major over a plagal C/G close: four-on-the-floor
+/// kick, 16th-note hats, eighth-note sub-bass pulse) and transition swells stay as in v2; the
+/// close pill keeps the lowercase repository slug github.com/systemEDOM/rustycorder. Seven 48 kHz
 /// voice clips ride a three-bus MixGraph with lookahead ducking under the music (BS.1770-4
 /// -14 LUFS, -1.8 dBTP ceiling for AAC headroom). 960 x 540 points (1920 x 1080 at 2x), 60 fps.
 /// Assets: assets/rustycorder/ (+ voice/ narration lines) and Montserrat and JetBrains Mono under
@@ -75,13 +77,16 @@ priv const CARD_LEFT_X: f32 = 44.0
 priv const CARD_RIGHT_X: f32 = 382.0
 priv const TEXT_LEFT_X: f32 = 62.0
 priv const TEXT_RIGHT_X: f32 = 590.0
-// Official lockups: logo_vertical.png is 744 x 345 px, logo_horizontal.png is 2634 x 506 px.
+// Official lockups (regenerated with the capital-C "RustyCorder" wordmark):
+// logo_vertical.png is 744 x 341 px (aspect 2.1818), logo_horizontal.png is 2683 x 506 px
+// (aspect 5.3024). Display sizes keep the same visual widths as v2 and take the height from the
+// PNG aspect so the wider wordmark is never stretched.
 priv const LOGO_V_W: f32 = 344.0
-priv const LOGO_V_H: f32 = 159.5
+priv const LOGO_V_H: f32 = 157.7
 priv const LOGO_H_W: f32 = 364.0
-priv const LOGO_H_H: f32 = 69.9
+priv const LOGO_H_H: f32 = 68.7
 priv const BUG_W: f32 = 112.0
-priv const BUG_H: f32 = 21.5
+priv const BUG_H: f32 = 21.1
 
 priv fn fr(n: u64) -> u64 { bloodshot.frame_to_ns(n, bloodshot.Fps(60u32)) }
 
@@ -194,8 +199,8 @@ priv fn beat_open(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<blo
     eyebrow(r.eye.clone(), mut v, mut stage, "open_eye", TXT_EYEBROW, 480.0 - tracked_w(r.eye, TXT_EYEBROW, 11.0, 0.28) * 0.5, 150.0, 11.0, 0.28)
     stage.layer_end(v)
 
-    stage.layer_begin(v, layer_xf(480.0, 265.75, 7.0, 1.0, 0.0, a_logo, t))
-    stage.image(SLOT_LOGO_V, ui.Rect.new(308.0, 186.0, LOGO_V_W, LOGO_V_H), 1.0)
+    stage.layer_begin(v, layer_xf(480.0, 265.25, 7.0, 1.0, 0.0, a_logo, t))
+    stage.image(SLOT_LOGO_V, ui.Rect.new(308.0, 186.4, LOGO_V_W, LOGO_V_H), 1.0)
     stage.layer_end(v)
 
     stage.layer_begin(v, layer_xf(480.0, 378.0, 5.0, 1.0, 0.0, a_by, t))
@@ -316,7 +321,7 @@ priv fn beat_close(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bl
     eyebrow(r.eye.clone(), mut v, mut stage, "close_eye", TXT_EYEBROW, 480.0 - tracked_w(r.eye, TXT_EYEBROW, 11.0, 0.28) * 0.5, 126.0, 11.0, 0.28)
     stage.layer_end(v)
 
-    stage.layer_begin(v, layer_xf(480.0, 194.95, 7.0, 1.0, 0.0, a_logo, t))
+    stage.layer_begin(v, layer_xf(480.0, 194.35, 7.0, 1.0, 0.0, a_logo, t))
     stage.image(SLOT_LOGO_H, ui.Rect.new(298.0, 160.0, LOGO_H_W, LOGO_H_H), 1.0)
     stage.layer_end(v)
 
@@ -710,10 +715,10 @@ priv const VO_DUCK_DB: f32 = -6.5
 
 priv fn build_scene(wav_path: str) -> bloodshot.Scene<Rig> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error } {
     if !register_fonts() {
-        fail bloodshot.err(bloodshot.ErrorKind.Host, "Rustycorder promo: could not register the Montserrat / JetBrains Mono files under assets/fonts/rustycorder/")
+        fail bloodshot.err(bloodshot.ErrorKind.Host, "RustyCorder promo: could not register the Montserrat / JetBrains Mono files under assets/fonts/rustycorder/")
     }
     let .Some(eye) = bloodshot.FaceTable.measure(F_SEMI) else {
-        fail bloodshot.err(bloodshot.ErrorKind.Host, "Rustycorder promo: Montserrat SemiBold is not registered")
+        fail bloodshot.err(bloodshot.ErrorKind.Host, "RustyCorder promo: Montserrat SemiBold is not registered")
     }
     let url_w = bloodshot.exact_advance(TXT_URL, 14.0, F_MONO)
     let pill_w = url_w + 56.0
@@ -751,7 +756,7 @@ priv fn build_scene(wav_path: str) -> bloodshot.Scene<Rig> needs { std.sys.Fs, b
     bloodshot.write_wav_i16(wav_path, mix.buffer)?
 
     bloodshot.Scene<Rig> {
-        title: "Rustycorder — Capture it. Keep it yours."
+        title: "RustyCorder — Capture it. Keep it yours."
         duration_ns: dur
         tl: bloodshot.CompiledTimeline { tracks: [], segs: [], beats: [], duration_ns: dur }
         spec: bloodshot.CanvasSpec.hd1080p60()
@@ -789,7 +794,7 @@ pub fn rustycorder_promo_scene() -> bloodshot.Scene<Rig> needs { std.sys.Fs, blo
     build_scene("target/rustycorder_promo.wav")?
 }
 
-/// Run the Rustycorder promo with explicit film CLI arguments, writing its mixed score + narration to a temp WAV.
+/// Run the RustyCorder promo with explicit film CLI arguments, writing its mixed score + narration to a temp WAV.
 pub fn run(args: Vec<str>) -> u8 needs {
     std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
     ui.WindowHost, bloodshot.Host, bloodshot.TextHost
@@ -808,14 +813,14 @@ pub fn run(args: Vec<str>) -> u8 needs {
             .None => 0u8
         }
     } catch {
-        e => { std.sys.Stdio.eprintln("Rustycorder promo: ${e.detail}"); 1u8 }
+        e => { std.sys.Stdio.eprintln("RustyCorder promo: ${e.detail}"); 1u8 }
     }
 }
 
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try { bloodshot.run_cli(rustycorder_promo_scene()?) } catch {
-            e => { std.sys.Stdio.eprintln("Rustycorder promo: ${e.detail}"); 1u8 }
+            e => { std.sys.Stdio.eprintln("RustyCorder promo: ${e.detail}"); 1u8 }
         }
     }
 }

@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! Application services and orchestration for Rustycorder.
+//! Application services and orchestration for RustyCorder.
 //!
 //! This crate is UI-framework-free: the Rune desktop app and the headless CLI both drive the same
 //! [`AppService`], [`events::EventQueue`] and [`paths::AppPaths`]. Workers run on plain threads

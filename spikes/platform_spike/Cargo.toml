@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 # Standalone throwaway spike: own workspace so cargo never treats it as part of
-# the Rustycorder workspace (and never pulls its dependencies into the root lockfile).
+# the RustyCorder workspace (and never pulls its dependencies into the root lockfile).
 [workspace]
 
 [dependencies]

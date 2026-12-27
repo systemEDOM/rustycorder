@@ -6,7 +6,7 @@ param(
     [switch]$SkipInstaller
 )
 
-# Builds and packages the Windows x64 release assets for Rustycorder (docs/adr/0006):
+# Builds and packages the Windows x64 release assets for RustyCorder (docs/adr/0006):
 #   dist\rustycorder-<ver>-windows-x64.zip         portable ZIP (exe + ffmpeg\ + portable.txt + licenses)
 #   dist\rustycorder-<ver>-windows-x64.exe         raw binary (future updater payload / single exe)
 #   dist\rustycorder-<ver>-windows-x64-setup.exe   per-user Inno Setup installer (when ISCC is available)
@@ -70,7 +70,7 @@ Copy-Item -LiteralPath $ffmpeg (Join-Path $pkgCache 'ffmpeg.exe') -Force
 Copy-Item -LiteralPath $ffprobe (Join-Path $pkgCache 'ffprobe.exe') -Force
 
 $ffmpegInfo = @(
-    "FFmpeg bundled with Rustycorder $Version (external executable, never linked)",
+    "FFmpeg bundled with RustyCorder $Version (external executable, never linked)",
     "version: $ffmpegVersionLine",
     "ffmpeg.exe sha256: $(Get-Sha256Hex $ffmpeg) ($((Get-Item $ffmpeg).Length) bytes)",
     "ffprobe.exe sha256: $(Get-Sha256Hex $ffprobe) ($((Get-Item $ffprobe).Length) bytes)",
@@ -96,7 +96,7 @@ Copy-Item -LiteralPath $exe (Join-Path $stage 'rustycorder.exe')
 Copy-Item -LiteralPath (Join-Path $pkgCache 'ffmpeg.exe') (Join-Path $stage 'ffmpeg\ffmpeg.exe') -Force
 Copy-Item -LiteralPath (Join-Path $pkgCache 'ffprobe.exe') (Join-Path $stage 'ffmpeg\ffprobe.exe') -Force
 # Marker: portable mode keeps DB/cache/logs and the default library beside the exe (docs/data-formats.md §1).
-Set-Content -LiteralPath (Join-Path $stage 'portable.txt') -Value "Rustycorder portable mode: data lives in .\data\ beside this file." -Encoding ascii
+Set-Content -LiteralPath (Join-Path $stage 'portable.txt') -Value "RustyCorder portable mode: data lives in .\data\ beside this file." -Encoding ascii
 
 foreach ($f in 'README.md', 'CHANGELOG.md', 'LICENSE-MIT', 'LICENSE-APACHE') {
     if (Test-Path (Join-Path $root $f)) { Copy-Item (Join-Path $root $f) $stage }
@@ -128,21 +128,21 @@ if (Test-Path (Join-Path $root 'docs\third-party.md')) {
 }
 $ffmpegNotice = @"
 FFmpeg is bundled as an unmodified, separate executable (ffmpeg\ffmpeg.exe, ffmpeg\ffprobe.exe).
-It is never linked into rustycorder.exe; Rustycorder invokes it as an external process.
+It is never linked into rustycorder.exe; RustyCorder invokes it as an external process.
 
 Bundled build: $ffmpegVersionLine
 Upstream project and source: https://ffmpeg.org/  (source downloads: https://ffmpeg.org/download.html)
 Build origin (gyan.dev full build): https://www.gyan.dev/ffmpeg/builds/
 License of this build: GNU General Public License v3 (the full build enables GPL components such as libx264).
 The corresponding source for the bundled binaries is available from the build origin and ffmpeg.org.
-Anyone may instead point Rustycorder (Settings / ffmpeg.path) to a different FFmpeg 9+ build, including LGPL builds.
+Anyone may instead point RustyCorder (Settings / ffmpeg.path) to a different FFmpeg 9+ build, including LGPL builds.
 
 See docs/third-party.md for details and the exact binary hashes (dist\ffmpeg-info.txt).
 "@
 [System.IO.File]::WriteAllText((Join-Path $stage 'licenses\FFMPEG-NOTICE.txt'), $ffmpegNotice, $utf8NoBom)
 
 $readmeFirst = @"
-Rustycorder $Version (Windows x64, portable)
+RustyCorder $Version (Windows x64, portable)
 Built: $(Get-Date -Format 'yyyy-MM-dd')
 
 Run rustycorder.exe. This folder is self-contained: the database, thumbnails, logs and the default

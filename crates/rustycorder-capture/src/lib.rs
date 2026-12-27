@@ -1,5 +1,5 @@
 #![deny(unsafe_code)]
-//! Windows capture primitives for Rustycorder: monitors, screenshots, PNG encoding and audio.
+//! Windows capture primitives for RustyCorder: monitors, screenshots, PNG encoding and audio.
 //!
 //! All geometry is in physical pixels with PerMonitorV2 DPI awareness
 //! ([`init_dpi_awareness`], also called implicitly by the monitor and screenshot functions).
