@@ -1,0 +1,11 @@
+# Keep text files LF in every checkout (rustfmt newline_style = "Unix"; Windows CI
+# runners default to core.autocrlf=true, which would otherwise turn them CRLF).
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.jpg binary
+*.ttf binary
+*.mp4 binary
+*.wav binary
+*.exe binary
+*.zip binary
