@@ -412,6 +412,7 @@ fn reconcile_recovers_interrupted_session_and_marks_broken_one_failed() {
     assert_eq!(asset.name, "Recovered test");
     assert_eq!(asset.kind, AssetKind::Recording);
     assert_eq!((asset.width, asset.height), (Some(320), Some(180)));
+    assert_eq!(asset.fps.map(|f| f.round()), Some(30.0));
     assert_eq!(asset.vcodec.as_deref(), Some("h264"));
     let duration = asset.duration_ms.expect("duration");
     assert!(

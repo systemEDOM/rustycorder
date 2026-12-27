@@ -43,10 +43,6 @@ pub struct ProbeStream {
     pub height: Option<u32>,
     /// Average frame rate as ffprobe reports it (`30/1`, `0/0`).
     pub avg_frame_rate: Option<String>,
-    /// Nominal ("real base") frame rate as ffprobe reports it (`30/1`, `0/0`). For our
-    /// constant-frame-rate recordings this is stable even when a paused/resumed concat makes the
-    /// average drift slightly.
-    pub r_frame_rate: Option<String>,
     /// Sample rate in Hz for audio streams.
     pub sample_rate: Option<u32>,
     /// Channel count for audio streams.
@@ -138,10 +134,6 @@ fn parse_stream(item: &Value, position: usize) -> Result<ProbeStream, MediaError
         height: value_to_u64(object.get("height")).and_then(|value| u32::try_from(value).ok()),
         avg_frame_rate: object
             .get("avg_frame_rate")
-            .and_then(Value::as_str)
-            .map(str::to_owned),
-        r_frame_rate: object
-            .get("r_frame_rate")
             .and_then(Value::as_str)
             .map(str::to_owned),
         sample_rate: value_to_u64(object.get("sample_rate"))

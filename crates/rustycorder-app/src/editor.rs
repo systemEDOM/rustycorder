@@ -361,7 +361,8 @@ impl AppService {
                 duration_ms: Some(probe.duration_ms.max(0)),
                 width: facts.width,
                 height: facts.height,
-                fps: facts.fps,
+                // Exports run at the source EDL frame rate (already normalized/validated).
+                fps: Some(normalized.source.fps),
                 vcodec: facts.vcodec,
                 acodec: facts.acodec,
                 created_at_ms: now,
@@ -436,22 +437,43 @@ impl AppService {
             return Err(AppError::MissingFile(asset_id.to_string()));
         }
         let tools = self.inner.tools()?;
-        let args = preview_frame_args(&source, at_ms);
-        let output = run_capture(&tools.ffmpeg, &args, PREVIEW_TIMEOUT)
-            .map_err(|e| AppError::Finalize(format!("preview frame: {e}")))?;
         let expected = usize::try_from(u64::from(width) * u64::from(height) * 4)
             .map_err(|_| AppError::InvalidInput("preview frame size overflow".to_string()))?;
-        if output.stdout.len() != expected {
-            return Err(AppError::Finalize(format!(
-                "preview frame for {asset_id} at {at_ms} ms had {} bytes, expected {expected}",
-                output.stdout.len()
-            )));
+        // Containers can report a duration slightly past the last decodable video frame (audio
+        // tail, pause/resume concat rounding), so a seek near the end may produce no frame.
+        // Step back a bounded number of times; normal playhead positions still succeed on the
+        // first attempt.
+        const BACKOFF_MS: i64 = 250;
+        const MAX_ATTEMPTS: u8 = 6;
+        let mut seek_ms = at_ms;
+        let mut last_error = String::new();
+        for attempt in 0..MAX_ATTEMPTS {
+            let args = preview_frame_args(&source, seek_ms);
+            match run_capture(&tools.ffmpeg, &args, PREVIEW_TIMEOUT) {
+                Ok(output) if output.stdout.len() == expected => {
+                    return Ok(ScreenImage {
+                        width,
+                        height,
+                        rgba: output.stdout,
+                    });
+                }
+                Ok(output) => {
+                    last_error = format!(
+                        "preview frame for {asset_id} at {seek_ms} ms had {} bytes, expected {expected}",
+                        output.stdout.len()
+                    );
+                }
+                Err(err) => {
+                    last_error =
+                        format!("preview frame for {asset_id} at {seek_ms} ms failed: {err}");
+                }
+            }
+            if seek_ms == 0 || attempt + 1 == MAX_ATTEMPTS {
+                break;
+            }
+            seek_ms = (seek_ms - BACKOFF_MS).max(0);
         }
-        Ok(ScreenImage {
-            width,
-            height,
-            rgba: output.stdout,
-        })
+        Err(AppError::Finalize(last_error))
     }
 
     /// Lists export history rows of `asset_id`, newest first.
