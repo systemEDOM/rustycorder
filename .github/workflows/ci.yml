@@ -15,7 +15,7 @@ env:
 jobs:
   lint:
     name: fmt + clippy + architecture check
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@master
@@ -42,7 +42,7 @@ jobs:
       - name: Install FFmpeg (pinned 9.x)
         shell: pwsh
         run: choco install ffmpeg --no-progress -y
-      - run: cargo test --all-targets
+      - run: cargo test --all-targets -- --test-threads=1
       - run: cargo test --doc
 
   ui:
